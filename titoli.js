@@ -244,9 +244,6 @@ function copertina(canvas,modo,menu=false,t=0){
     for(const [a,q] of [[-2,0],[2,0],[0,-2],[0,2],[0,3]])lettering(c,nome,90+a,211+q,2,dark);
     lettering(c,nome,90,211,2,['#fffbea','#fffbea','#fff4d5','#ffebb9','#ffe2a1','#ffd58a','#ffc574']);
     button('APRI LA CARTOLINA',232,accent,edge,light);
-    // Piccola decorazione ricamata.
-    for(let d of [-1,1])for(let i=0;i<6;i++)b(90+d*(12+i*7)-2,282,4,1,p[4]);
-    pic('cuore',87,279);
   }
   // Bordo da francobollo e rami di abete.
   for(let d of [-1,1]){
