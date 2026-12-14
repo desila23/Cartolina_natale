@@ -1,0 +1,682 @@
+// Parametri in secondi. Il tempo di apertura è indipendente dalla durata dell'attesa.
+const giroFoto = 12, giroSegreto = 10, durataTaglio = 6.8, durataMostra = .93, fineScarto = 4.8;
+const stili=['francese','pizzetto','italiana'];
+const scatti = [.88,1.37,2.1,2.51,3.39,3.88,4.2,4.91,5.27,5.61,5.94,6.23];
+const R = Math.round, sin = Math.sin, PI = Math.PI;
+const unit = x => Math.min(1,Math.max(0,x));
+function ease(t,a,b) { let u=unit((t-a)/(b-a)); return u*u*(3-2*u); }
+const pulse=(t,a,b,d=.28)=>ease(t,a,a+d)-ease(t,b-d,b);
+const mix=(x,y,u)=>x+(y-x)*u;
+// Copertina e stanza usano gli stessi capelli, occhiali ed espressioni.
+function testa({box,dot,stamp,stroke},time,id,hx,hy,bx,by,o){
+  const dir=o.dir, d={lei:'e',tu:'r',lui:'z'}[id];
+  function face(id,x,y,o){
+    x=R(x);y=R(y);
+    const girl=id==='lei', blue=id==='tu', flip=girl?o.dir>0:o.dir<0;
+    // La visiera sale di un pixel. Occhi e mento conservano gli ancoraggi delle pose.
+    stamp(id,x-10,y-(blue?1:0),flip);
+    const cx=x+(flip?-1:1)*(girl?-1:blue?0:1), ey=y+(girl?6:7);
+    const guancia=blue?6:5;
+    // Il mento inizia sotto le lenti.
+    const bordo=girl||blue?4:3;
+    if(!girl){
+      box(cx-guancia,ey+bordo,guancia*2,6-bordo,'k');
+      box(cx-guancia,ey+bordo,guancia*2,5-bordo,'S');
+    }else{
+      box(cx-guancia,ey+5,guancia*2,1,'k');
+    }
+    box(cx-guancia+1,ey+5,guancia*2-2,1,'s');
+    const mood=o.mood||'open';
+    for(let d of [-1,1]){
+      const ex=cx+(girl||blue?4:3)*d;
+      box(ex-1,ey,3,2,'S');
+      if(mood==='happy'||mood==='tears'||(mood==='wink'&&d>0)){
+        dot(ex,ey,'k');dot(ex-1,ey+1,'k');dot(ex+1,ey+1,'k');
+      }else if(mood==='proud'||mood==='hug'||(time*10+(girl?1:blue?17:9))%32<1.3){
+        box(ex-1,ey+1,3,1,'k');
+      }else{
+        let r=ex+(o.dir||0);box(r,ey,1,2,'k');dot(ex,ey,'W');
+      }
+      if(mood!=='open')box(blue?ex-1:cx+4*d-1,ey+2,2,1,'i');
+      if(o.cry){
+        let drip=((time*1.6+(d>0?.5:0))%1);
+        box(cx+d*4,ey+2,2,3,'8');dot(cx+d*4,ey+2,'W');
+        if(drip<.78)box(cx+R(d*(4+drip*2)),ey+4+5*drip,1,2,'8');
+      }
+    }
+    const my=ey+bordo;
+    if(o.bacio){
+      box(cx-3,my,3,1,'X');box(cx-2,my+1,2,1,'R');
+    }else if(o.talk){
+      const shape=R(time*12)%5;
+      if(shape===0)box(cx-2,my,4,1,'r');
+      else{
+        const w=shape===3?2:4;
+        box(cx-w/2,my,w,shape===1?2:3,'D');
+        if(shape!==3)box(cx-1,my+1,2,1,'i');
+      }
+    }else if(mood==='oh')box(cx-1,my,2,2,'D');
+    else if(mood==='tears'||mood==='happy'){
+      box(cx-2,my,4,2,'D');box(cx-1,my+1,2,1,'i');
+    }else{
+      dot(cx-2,my,'r');dot(cx+1,my,'r');box(cx-1,my+1,2,1,'r');
+    }
+    // Le palpebre si chiudono verso il centro prima di rivelare gli occhiali.
+    if(blue&&o.gatto>0){
+      const apertura=R(o.gatto*4), ombra=R(o.gatto*8);
+      if(apertura===4){
+        box(x-8,y+5,16,6,'?');box(x-7,y+11,14,2,'?');
+        stamp('occhi',x-7,y+5);
+        return;
+      }
+      for(let j=0;j<8;j++){
+        const r=j<4?3-j:j-4;
+        if(r>=apertura)continue;
+        const w=Math.min(j<6?8:7,ombra+2);
+        box(x-w,y+5+j,2*w,1,'?');
+        for(let i=0;i<14;i++){
+          const c=forme.occhi[j][i];
+          if(c!=='.'&&i>=7-w&&i<7+w)dot(x-7+i,y+5+j,c);
+        }
+      }
+    }
+  }
+  // Il collo segue il mento anche quando si alza o si sposta di lato.
+  // Le estremità restano sotto la testa e sotto il bordo del maglione.
+  const mento=hx+(id==='tu'?0:dir), cima=hy+9;
+  const altezza=Math.max(1,by+1-cima);
+  for(let j=cima;j<=by+1;j++){
+    const centro=R(mix(mento,bx,unit((j-cima)/altezza)));
+    const w=j<by?4:3;
+    box(centro-w,j,w*2,1,'k');
+    box(centro-w+1,j,w*2-2,1,j===by+1?d:'s');
+    if(j===by)box(centro-2,j,3,1,'S');
+  }
+  box(bx-2,by+2,4,1,d);
+  if(id==='lei')for(let a of [-1,1]){
+    stroke(hx+8*a,hy+7,bx+7*a,by+3,4,'k');
+    stroke(hx+8*a,hy+7,bx+7*a,by+3,2,'D');
+  }
+  face(id,hx,hy,o);
+}
+
+function cartolina(canvas,modo) {
+  const lei=modo==='lei', hero=modo, toy='orso';
+  const world=document.createElement('canvas');
+  world.width=180;world.height=320;
+  const room=creaStanza(world,modo), ctx=world.getContext('2d');
+  const view=canvas.getContext('2d');
+  const scale=canvas.width/180;
+  view.imageSmoothingEnabled=false;
+  const X=116, Y=245, regalo=X-10, fondo=256, postoTu=52, postoAmico=75;
+  let time=0;
+  const carta=lei?{R:'#ff83bc',X:'#cd3a83',i:'#ffd6e6'}:{R:'#9745e3',X:'#6023a8',i:'#d8a6ff'};
+  function cartaPixel(c){return carta[c]||c}
+  function box(x,y,w,h,col) {
+    x=R(x); y=R(y); w=R(w); h=R(h);
+    if(w<1||h<1)return;
+    ctx.fillStyle=colori[col]||col;ctx.fillRect(x,y,w,h);
+    if(x>=0&&x+w<=180) for(let j=y;j<y+h;j++)room.mask.fill(1,180*j+x,180*j+x+w);
+  }
+  function dot(x,y,c){box(x,y,1,1,c)}
+  function stamp(name,x,y,flip=false,zoom=1,clip=100){
+    const rows=typeof name==='string'?forme[name]:name;
+    x=R(x);y=R(y);
+    let w=rows[0].length;
+    for(let i=0;i<Math.min(clip,rows.length);i++){
+      const row=rows[i];
+      for(let j=0;j<row.length;j++){
+        const c=row[j]; if(c==='.')continue;
+        const a=flip?w-1-j:j;
+        box(x+R(a*zoom),y+R(i*zoom),R((a+1)*zoom)-R(a*zoom),R((i+1)*zoom)-R(i*zoom),name==='lid'?cartaPixel(c):c);
+      }
+    }
+  }
+  function stroke(x,y,a,b,size,c){
+    let n=Math.max(Math.abs(R(a)-R(x)),Math.abs(R(b)-R(y)),1);
+    for(let i=0;i<=n;i++)box(mix(x,a,i/n)-(size>>1),mix(y,b,i/n)-(size>>1),size,size,c);
+  }
+  const shirt={lei:'Ffe',lui:'Vvz',tu:'Ttr'};
+  function arm(id,x,y,tx,ty,bend=0,hand=true) {
+    let [l,m,d]=shirt[id], ex=(x+tx)/2+bend,ey=(y+ty)/2+(bend?2:1);
+    for(let [size,c] of [[5,'k'],[3,d],[2,m]]){
+      stroke(x,y,ex,ey,size,c);stroke(ex,ey,tx,ty,size,c);
+    }
+    stroke(x-1,y-1,ex-1,ey-1,1,l);
+    if(hand)stamp('hand',tx-2,ty-1);
+  }
+  const pennello={box,dot,stamp,stroke};
+  function actor(id,x,floor,o={}){
+    const dir=o.dir??1, lean=R(o.lean||0), sway=R(o.sway||0);
+    const y=R(floor-27+(o.duck||0));
+    const bx=R(x+sway), by=y+11, hx=bx+lean, hy=y-1+R(o.nod||0);
+    x=R(x);
+    stamp(id+'Sit',x-10,floor-8,id===hero);
+    const [l,m,d]=shirt[id];
+    for(let i=0;i<10+Math.max(0,R(floor-8)-(by+9));i++){
+      let xx=R(mix(bx,x,i/10)), w=i===0?5:i<4?6:7;
+      box(xx-w-1,by+i,2*w+2,1,'k');box(xx-w,by+i,2*w,1,i>7?d:m);
+      if(i<7)box(xx-w,by+i,2,1,l);
+      box(xx+w-2,by+i,2,1,d);
+    }
+    testa(pennello,time,id,hx,hy,bx,by,{...o,dir});
+    const arms=o.arms||[[-8,18],[8,18]];
+    if(!o.skip)for(let i=0;i<2;i++){
+      const a=arms[i], d=i*2-1;
+      if(a)arm(id,bx+5*d,by+2,bx+a[0],y+a[1],a[2]||0);
+    }
+    return {x:bx,y,hx,hy};
+  }
+  function sparkle(x,y,u){
+    u=(u%1+1)%1;
+    if(u<.28)stamp('shine',x-2,y-2);
+    else if(u<.56)stamp('spark',x-3,y-3);
+    else if(u<.8)dot(x,y,'6');
+  }
+  function love(x,y,t,d=1){
+    const p=(t%1+1)%1;
+    if(p<.85)stamp('cuore',x-3+d*sin(p*4)*2,y-p*10-5);
+  }
+  function confetti(cx,cy,t){
+    if(t<0||t>2.2)return;
+    for(let i=0;i<35;i++){
+      const u=t-.03*(i%7);
+      if(u<0)continue;
+      let a=i*2.4, x=cx+sin(a)*46*u+2*sin(12*u+i),y=cy-(40+i%8*8)*u+56*u*u;
+      if(y>259||x<4||x>176)continue;
+      let w=1+(R(u*9+i)%2);
+      box(x,y,w,3-w,['Y','i','W','8','3'][i%5]);
+    }
+  }
+  // Seduti sul tappeto. La macchina scende in grembo e torna su nel giro successivo.
+  function fotografi(t,u=-1){
+    const s=t%giroFoto, anticipo=u<0?0:ease(u,0,.62);
+    const mano=mix(pulse(s,5.97,11.63,.51),1,anticipo);
+    const stop=ease(s,6.42,7.14);
+    const riponi=mix(pulse(s,7.96,11.99,.64),1,anticipo);
+    const flash=u<0&&scatti.some(q=>s>=q&&s<q+.118);
+    const alza=pulse(s,.12,7.16,.54)*(1-stop)*(1-anticipo);
+    const sguardo=pulse(s,6.59,8.08,.32)*(1-anticipo);
+    const applauso=u>3.74&&((u-3.74)%6.45)<1.76;
+    room.shadow(postoTu,244,10);room.shadow(postoAmico,244,10);
+    const tu=actor('tu',postoTu,244,{dir:1,sway:mano,lean:1+mano,nod:sin(time*3.5)*.8,
+      mood:applauso?'happy':s>4.5&&stop<1&&u<0?'oh':'open',arms:[[-7,18],null]});
+    const p=actor('lui',postoAmico,244,{dir:sguardo>.46?-1:1,
+      sway:1.55*sin(time*2.7)*alza,lean:2*alza-2*sguardo,nod:flash?1:sin(time*3.2)*.7,skip:true,
+      mood:applauso||sguardo>.7?'happy':flash?'wink':'open'});
+    const cx=p.x+8*alza,cy=p.y+16-9*alza+(flash?1:0)+4*riponi;
+    for(let d of [-1,1]){
+      const k=applauso?2+1.6*sin(time*15):6;
+      arm('lui',p.x+5*d,p.y+13,mix(cx+4*d,p.x+d*k,riponi),mix(cy+3,p.y+(applauso?15:19),riponi),d);
+    }
+    if(riponi<1){
+      ctx.save();ctx.globalAlpha=1-riponi;
+      stamp('macchina',cx-5,cy-4);ctx.restore();
+      if(flash){
+        stamp('spark',cx+2,cy-6);
+        for(let d of [-1,1])stroke(cx+7,cy+3*d,cx+11,cy+6*d,1,'6');
+        box(cx+9,cy,4,1,'W');
+      }
+    }
+    const destX=mix(tu.x+7,p.x-7,mano),destY=mix(tu.y+18,p.y+12,mano)-3*sin(PI*mano);
+    arm('tu',tu.x+5,tu.y+13,destX,destY,-1);
+    if(mano>.9){
+      stamp(['.kkkkk.','kSSSSSk','kSssssk','.kk...k'],destX-2,destY-1);
+      if(s>6.49&&s<6.87&&u<0)segni(p.hx-8,p.hy-3,-1);
+    }
+    if(s>3.7&&s<4.65&&u<0)segni(tu.hx-7,tu.hy-2,-1);
+    if(applauso)sparkle(p.x+11,p.hy+2,time*1.6);
+  }
+  function segni(x,y,d){
+    stroke(x+3*d,y-1,x+6*d,y-4,1,'6');
+    box(x+d*5-1,y+2,3,1,'Y');
+    stroke(x+d,y-3,x+d,y-5,1,'W');
+  }
+  // Ogni posa ha una posizione per il gomito e una per il polso.
+  function foto(t){
+    fotografi(t);
+    const riposo=[-8,16,-7,18,8,16,7,18,0,0,0];
+    const bacio=ease(t,3.54,4.07);
+    const pose=[
+      [-9,17,-3,12,10,16,6,18,-2,-1,1],          // Mento sul dorso della mano
+      [-10,16,-6,18,11,14,10,6,2,-1,-1],         // Capelli dietro l'orecchio
+      [-10,16,-4-10*bacio,11-bacio,9,16,5,18,-1,0,1],
+      [-10,16,-6,10,10,16,6,10,1,-1,-1]          // Incornicia il viso
+    ];
+    const tempi=[.09,1.59,2.84,4.43,6.53];
+    let a=riposo;
+    for(let i=0;i<tempi.length;i++){
+      const b=pose[i]||riposo, p=ease(t,tempi[i],tempi[i]+(i===4?.5:.36));
+      a=a.map((v,j)=>mix(v,b[j],p));
+    }
+    const posa=t<1.78?0:t<3.03?1:t<4.64?2:3;
+    const attiva=t>.31&&t<6.79;
+    room.shadow(X,Y,11);
+    const h=actor('lei',X,Y,{dir:-1,skip:true,lean:a[8],nod:a[9]+.55*sin(time*3.6),sway:a[10],
+      bacio:posa===2&&t>3.18&&t<4.28,
+      mood:attiva?['proud','wink','happy','wink'][posa]:t>6.5&&t<8.5?'happy':'open'});
+    for(const d of [-1,1]){
+      const j=d<0?0:4, ex=h.x+a[j],ey=h.y+a[j+1],wx=h.x+a[j+2],wy=h.y+a[j+3];
+      for(const [w,c] of [[5,'k'],[3,'e'],[2,'f']]){
+        stroke(h.x+5*d,h.y+13,ex,ey,w,c);
+        stroke(ex,ey,wx,wy,w,c);
+      }
+      stroke(ex-1,ey-1,wx-1,wy-1,1,'F');
+      if(wy<h.y+14&&d>0&&posa===1)stamp('ciocca',wx-2,wy-2);
+      else stamp('dita',wx-2,wy-1,d>0||(posa===2&&bacio>.46));
+    }
+    if(t>3.88&&t<4.82){
+      const p=unit((t-3.88)/.94);
+      const x=h.x-16-9*p,y=h.y+6-9*p;
+      if(p<.83)stamp('cuore',x-3,y-3);
+      else sparkle(x,y,p-.83);
+    }
+    if(attiva)sparkle(h.hx+12,h.hy-1,t*1.25);
+    if(t>8.5)sparkle(h.hx+11,h.hy+1,t*.63);
+    pacco(regalo,fondo,-1);
+  }
+  // Una chiacchierata troppo lunga, poi un colpetto sulla spalla e lo sguardo della foto.
+  function seduti(s,u=-1,show=0){
+    const attesa=u<0, quiet=attesa?1:1-ease(u,0,.4);
+    const talk=quiet>.82&&s>.67&&s<4.3;
+    const gira=pulse(s,2.52,6.16,.55)*quiet;
+    const carica=pulse(s,3.55,4.32,.19)*quiet;
+    const colpo=pulse(s,4.14,4.69,.15)*quiet;
+    const reazione=pulse(s,4.29,4.89,.1)*quiet;
+    // Se viene toccato il pacco durante la gag, completa comunque il rientro.
+    const fase=s>=4.43&&s<9.35?(attesa?s:Math.max(s,7.05)+u):0;
+    const gatto=fase?1-ease(fase,7.21,7.69):0;
+    const chiudi=pulse(fase,7.09,7.97,.28);
+    const scuoti=pulse(fase,7.49,8.31,.19)*sin((fase-7.49)*PI*4.6);
+    const sistema=pulse(fase,7.65,8.96,.4);
+    const sorpresa=pulse(fase,7.94,8.96,.19);
+    const blink=(fase>=7.32&&fase<7.94)||(fase>=8.39&&fase<8.54);
+    const beat=sin(time*11), clap=u>3.7&&(u<5.68||show>.64);
+    room.shadow(postoTu,244,10);room.shadow(postoAmico,244,10);
+    const k=clap?2+1.5*beat:7;
+    const mano=d=>[d*mix(k-2*gatto,8,sistema)+2*scuoti,
+      mix(clap?15:18,8+chiudi,sistema),d*(1+gatto+2*sistema)];
+    const tu=actor('tu',postoTu,244,{dir:1,lean:talk?2:-2*reazione+2*scuoti,
+      nod:talk?beat:mix(sin(time*3)*.65,1,gatto)+2*chiudi-sorpresa,
+      sway:(talk?1:0)-2*reazione+scuoti, talk, gatto,
+      mood:blink?'hug':sorpresa>.38||reazione>.4?'oh':clap?'happy':'open',
+      arms:talk?[[-9,12+3*sin(time*7),-1],[4,14+2*beat]]:[mano(-1),mano(1)]});
+    if(gatto>.45)for(let d of [-1,1])stamp('guanto',tu.x+mano(d)[0]-2,tu.y+17);
+    if(fase>8.52&&fase<8.93)sparkle(tu.hx-6,tu.hy+5,(fase-8.52)*2);
+    const l=actor('lei',postoAmico,244,{dir:gira>.46?-1:1,lean:-gira+show,sway:-2*colpo,
+      mood:clap?'happy':gira>.7?'wink':attesa?'proud':'open',nod:sin(time*3.6)*.62-(attesa?1:0),
+      arms:[null,[7,18,attesa?3:1]]});
+    if(talk){
+      for(let j=0;j<3;j++){
+        const d=(time*4.4+j/3)%1;
+        const x=tu.hx-3+j*4, y=tu.hy-2-R(d*5);
+        if(d<.8)stroke(x,y,x+j-1,y-2,1,j===1?'W':'6');
+      }
+    }
+    const tx=mix(l.x-6+3*carica,tu.x+8,colpo);
+    const ty=mix(l.y+18-7*carica,tu.y+14,colpo);
+    arm('lei',l.x-5,l.y+13,tx,ty,-1);
+    if(colpo>.45)stamp(['.kkkk.','kSSSSk','kSsSsk','.kkkk.'],tx-3,ty-1);
+    if(attesa&&s>=4.29&&s<4.56){
+      stamp(s<4.43?'spark':'shine',tx-2,ty-4);
+      segni(tu.hx-9,tu.hy-1,-1);
+    }else if(gatto){
+      if(s<5.12)segni(tu.hx-7,tu.hy-2,-1);
+      if(s>6.52)sparkle(l.hx+10,l.hy,s);
+    }else if(attesa&&gira<.2){
+      sparkle(l.hx+10,l.hy,s);sparkle(l.hx+13,l.hy+5,s+.47);
+    }else if(show>.5){
+      sparkle(l.hx+9,l.hy-2,time*1.32);
+    }
+  }
+  function segreto(s){
+    seduti(s);
+    room.shadow(X,Y,11);
+    const peek=pulse(s,2.57,6.89,.43);
+    const p=actor('lui',X,Y,{dir:-1,lean:-2*peek,nod:sin(3*time)+1-peek*2,
+      mood:peek>.6?'oh':s>6.92&&s<8.58?'happy':'open',arms:[[-7,18],[7,18]]});
+    if(s>4.33&&s<5.12)segni(p.hx+8,p.hy,1);
+    pacco(regalo,fondo,-1);
+  }
+  // Il coperchio, il fiocco e il nastro si possono muovere separatamente.
+  function pacco(x,y,u,inside=null){
+    function wrap(x,y,w,h,c){box(x,y,w,h,cartaPixel(c))}
+    const ribbon=ease(u,.86,1.64),lid=ease(u,1.65,2.55);
+    x=R(x); y=R(y);
+    room.shadow(x,y,11);
+    box(x-9,y-12,18,13,'k');box(x-8,y-11,16,4,'D');
+    if(inside)inside();
+    box(x-9,y-9,18,10,'k');wrap(x-8,y-8,16,8,'R');
+    wrap(x+5,y-8,3,8,'X');wrap(x-8,y-2,16,2,'X');
+    wrap(x-8,y-8,1,6,'i');
+    if(ribbon<.94){
+      box(x-2,y-8,4,8,'Y');box(x,y-8,2,8,'7');
+      box(x-8,y-6,16,2,'Y');
+    }else{
+      box(x-2,y-8,4,8,'7');box(x-1,y-8,2,8,'Y');
+    }
+    if(u<0){
+      stamp('lid',x-10,y-14);stamp('nodo',x-7,y-19);
+      sparkle(x+10,y-14,time*1.4);sparkle(x-11,y-6,time*1.4+.5);
+      return;
+    }
+    let sign=lei?-1:1;
+    let ly=y-14-17*sin(lid*PI)+lid*12, lx=x+sign*lid*(lei?26:24);
+    if(!lei&&lid>0&&lid<1){
+      let frame=R(4*lid)%4;
+      if(frame===1||frame===3){
+        box(lx-2,ly-8,5,21,'k');wrap(lx-1,ly-7,3,19,'R');box(lx-1,ly,3,4,'Y');
+      }else stamp('lid',lx-10,ly);
+    }else stamp('lid',lx-10,ly);
+    if(ribbon<.27)stamp('nodo',x-7,y-19-ribbon*10);
+    else for(let j of [-1,1]){
+      const k=(ribbon-.27)/.73, xx=x+j*(6+12*k),yy=y-17+17*k-10*sin(k*PI);
+      for(let i=0;i<11;i++)box(xx+j*(i-5),yy-1+sin(i*.76+k*PI)*1.6,2,2,i%5?'Y':'7');
+    }
+  }
+  function pubblico(u,start,show=0){
+    if(lei)fotografi(start,u);
+    else seduti(start%giroSegreto,u,show);
+  }
+  function centroPacco(u){
+    return R(mix(regalo,X-4,ease(u,.54,.88)));
+  }
+  function apri(u){
+    const dip=pulse(u,2.29,4.12,.62), rise=ease(u,3.15,4.51);
+    const wobble=lei?0:sin(u*28)*pulse(u,.75,1.52,.23);
+    const tx=centroPacco(u)+R(wobble*2);
+    const prendi=ease(u,.11,.58), piega=prendi*(1-ease(u,3.3,4.52));
+    const oggetto=R(mix(tx,X,ease(rise,.36,1)));
+    room.shadow(X,Y,11);
+    const h=actor(hero,X,Y,{dir:-1,skip:true,duck:dip*3,sway:-piega*(X-tx)*.58,lean:-2*piega,nod:dip*1.6,
+      mood:u<.8?'happy':u<3.1?'open':u<4?'oh':lei?'tears':'happy',cry:lei&&u>3.9});
+    const oy=R(mix(fondo-10,228,rise));
+    const obj=()=>{if(lei&&rise>0)stamp(toy,oggetto-9,oy,false,1,fondo-9-oy)};
+    const lid=ease(u,1.65,2.55),pull=ease(u,.86,1.58);
+    function hands(front){
+      for(let d of [-1,1]){
+        let a=R(mix(X,tx,prendi)+d*mix(7,3,prendi)),b=h.y+18;
+        b=mix(b,fondo-17,prendi);
+        if(u>.86&&u<1.65){
+          a=tx+d*(3+pull*6); b=fondo-17-5*sin(pull*PI)+3*pull;
+        }else if(u>=1.65&&u<2.55){
+          const slide=lei?-1:1, lift=sin(PI*lid);
+          a=tx+d*(9-4*lid)+slide*7*lift;
+          b=fondo-14-10*lift+3*lid;
+        }else if(u>=2.55){
+          a=oggetto+d*(5+3*rise);
+          b=mix(fondo-11,fondo-9,ease(u,2.55,3.1));
+          if(u>=3.15)b=mix(fondo-9,oy+11,rise);
+        }
+        if(!front)arm(hero,h.x+5*d,h.y+13,a,b,d);
+        else if(u<2.55||rise>.22)stamp('hand',a-2,b-1);
+      }
+    }
+    if(!lei&&u>=3.15){
+      estraiRasoio(h,u,rise);
+      confetti(centroPacco(u),fondo-16,u-3.45);
+      return;
+    }
+    hands(false);
+    pacco(tx,fondo,u,obj);
+    hands(true);
+    if(u>2.66&&u<3.69){sparkle(tx-10,fondo-21,u*2);sparkle(tx+9,fondo-22,u*2+.42)}
+    confetti(centroPacco(u),fondo-16,u-3.45);
+    if(rise>.3){sparkle(oggetto-13,oy,u*2);sparkle(oggetto+12,oy+3,u*2+.4)}
+  }
+  // Il pupazzo si avvicina al destinatario. Le mani seguono i lati durante tutto il gesto.
+  function tieni(h,px,py,zoom=1,hug=0){
+    px=R(px);py=R(py);
+    const vicino=R(9*zoom)>=14;
+    const rows=forme[vicino?'orsoVicino':toy];
+    const mx=rows[0].length>>1, my=rows.length>>1;
+    const w=R(9*zoom), r=w;
+    let fingers=[];
+    for(let d of [-1,1]){
+      const hx=px+d*(w-1),hy=py+R(zoom*2);
+      arm(hero,h.x+d*5,h.y+13,hx,hy,d*1.6,false);
+      fingers.push([hx,hy,d]);
+    }
+    // Nel primo piano si leggono le tasche, i polsini e le cuciture del giubbotto.
+    for(let j=-r;j<=r;j++)for(let i=-w;i<=w;i++){
+      const color=rows[my+R(j*my/r)][mx+R(i*mx/w)];
+      if(color&&color!=='.')dot(px+i,py+j,color);
+    }
+    for(let [hx,hy,d] of fingers){
+      if(hug>.08){
+        arm(hero,hx+d,hy-2,hx-d*4*hug,hy+d,0);
+      }else{
+        stamp('hand',hx-2,hy-1);
+        if(zoom>1.3)box(hx-d*2,hy,1,1,'S');
+      }
+    }
+  }
+  function abbracci(u){
+    const t=u-fineScarto, s=t%6.45;
+    const show=pulse(s,2.63,5.86,.72), hug=(1-show)*ease(t,0,.52);
+    const sway=sin(4.09*t)*hug*2.7;
+    const stretto=hug*(.86+.14*sin(6.5*t));
+    room.shadow(X,Y,11);
+    let h=actor('lei',X,Y,{dir:-1,skip:true,lean:sway*.57-1*show,sway,
+      nod:stretto*1.6-show, mood:show>.52?'tears':'hug',cry:true});
+    const px=h.x+sway*.42-5*show, py=h.y+19-stretto+6*show+show*.6*sin(5*t);
+    tieni(h,px,py,1+.75*show,stretto);
+    if(show<.35){
+      love(h.hx-8,h.hy,t*.71,-1);
+      love(h.hx+10,h.hy+1,t*.71+.31);
+    }else{
+      sparkle(px-15,py-6,t*1.25);
+      sparkle(px+16,py-4,t*1.25+.41);
+      sparkle(px+13,py+11,t+.63);
+    }
+  }
+  // Il palmo si muove insieme al manico anche nelle due passate sul viso.
+  function oneBlade(x,y,grande=false,clip=100){
+    stamp(grande?'rasoioGrande':'rasoio',x-(grande?4:3),y,false,1,clip);
+  }
+  function estraiRasoio(h,u,rise){
+    const mostra=ease(u,4.03,4.68);
+    const x=R(mix(centroPacco(u),X+12,mostra)),y=R(mix(fondo-10,227,rise)-8*mostra);
+    const presa=Math.min(fondo-8,y+11);
+    for(let d of [-1,1]){
+      const hx=d>0?x:mix(x-3,X-7,mostra), hy=d>0?presa:mix(presa+2,235,mostra);
+      arm('lui',h.x+d*5,h.y+13,hx,hy,d,false);
+    }
+    pacco(centroPacco(u),fondo,u,()=>{oneBlade(x,y,false,fondo-9-y)});
+    if(presa<fondo-10){
+      stamp('hand',x-2,presa-1);
+      stamp('hand',mix(x-3,X-7,mostra)-2,mix(presa+2,235,mostra)-1);
+    }
+    if(mostra>.5){sparkle(x+5,y-2,time*1.6);sparkle(x-4,y+6,time*1.6+.5)}
+  }
+  function barba(x,y,stile,crescita,taglio,prima,inizio){
+    const lunga=forme.lunga, nuova=forme[stile], vecchia=forme[prima];
+    for(let j=0;j<lunga.length;j++){
+      for(let i=0;i<17;i++){
+        const d=i-8, sinistra=d<0;
+        // Il bordo tagliato segue la testina, prima a sinistra e poi a destra.
+        const passata=sinistra?ease(taglio,0,.435):ease(taglio,.56,1);
+        const corto=passata>0 && j>=Math.ceil(12-12*passata);
+        const preso=crescita>0 && j<=Math.round(12*crescita);
+        let c=corto?nuova[j]?.[i]:preso?lunga[j][i]:inizio?'.':vecchia[j]?.[i];
+        if(!c||c==='.')continue;
+        dot(x+d,y+j,c);
+      }
+    }
+    // Piccoli ciuffi cadono soltanto durante il taglio.
+    for(let k=0;k<14;k++){
+      const side=k<7?-1:1, z=taglio*2-(side>0?1:0)-.1-(k%7)*.115;
+      if(z<=0||z>=.6)continue;
+      const xx=x+side*(1+(k*5)%6+4*z),yy=y+10-(k%7)+18*z*z;
+      box(xx,yy,2,1,k%2?'l':'L');dot(xx+1,yy+1,'k');
+    }
+  }
+  function fan(t,i){
+    const r=pulse(t,3.98,6.65,.32), risata=pulse(t,.87,2.38,.29);
+    for(const [id,x,d] of [['tu',postoTu,-1],['lei',postoAmico,1]]){
+      const battito=sin(14*time+d), salta=(r+risata)*Math.max(0,battito);
+      const ride=r>.12||risata>.3;
+      // Entrambi applaudono a due mani, a turni leggermente sfalsati.
+      const clap=r*ease(t,3.98+((i%2===0)===(d===1)?0:.27),4.59);
+      const a=7-(3.5+2*battito)*clap;
+      room.shadow(x,244,10);
+      const h=actor(id,x,244,{dir:1,lean:ride?d:1,nod:.5*sin(5*time+d)-2*salta,
+        duck:-salta,sway:r*sin(6*time+d),mood:ride?'happy':t>2&&t<3.96?'oh':'open',
+        arms:[[-a,18-3*clap,-1],[a,18-3*clap,1]]});
+      if(ride&&battito>.22)segni(h.hx+d*8,h.hy-1,d);
+      if(r>.5&&d===1)love(h.hx+3,h.hy-1,t*.84,d);
+      if(r>.5&&d===-1)sparkle(h.hx-11,h.hy+1,t*1.75);
+    }
+  }
+  // Coordinate locali rispetto al mento. Le mani tornano ai fianchi prima della rasatura.
+  function modellaBarba(i,t){
+    const u=ease(t,.78,1.58);
+    if(i===0){
+      // Due mani sulle guance, poi un unico tiro verso il basso.
+      const x=6-4*u+sin(2*PI*u), y=12*u;
+      return {crescita:u,sx:-x,sy:y,dx:x,dy:y,cenno:1-2*u,inclina:0};
+    }
+    if(i===1){
+      // Due tirate alternate. Una mano tiene la guancia, l'altra prende la punta.
+      const prima=ease(t,.73,1.09), seconda=ease(t,1.17,1.59);
+      const cambia=ease(t,1.03,1.31), prendi=ease(t,.85,1.16);
+      const crescita=(prima+seconda)*.5;
+      return {crescita,
+        sx:mix(-1.5,-6,cambia),sy:mix(6*prima,0,cambia),
+        dx:mix(6,1.5,prendi),dy:12*crescita*prendi,
+        cenno:1-2*prima+2*cambia-2*seconda,
+        inclina:1.55*(1-2*cambia)};
+    }
+    // Friziona le guance, poi apre i palmi e lascia scattare la barba.
+    const sfrega=ease(t,.68,1.32), scatto=ease(t,1.32,1.56);
+    const giro=4*PI*sfrega;
+    const x=5.5+1.6*sin(giro)+4*scatto;
+    const y=1.5-2*Math.cos(giro)+3*scatto;
+    return {crescita:.28*sfrega+.72*scatto,
+      sx:-x,sy:y,dx:x,dy:y,cenno:Math.cos(giro)-2*scatto,inclina:sin(giro)};
+  }
+  function specchio(u,start){
+    const elapsed=u-fineScarto, intro=durataMostra;
+    const passati=Math.max(0,elapsed-intro);
+    const ciclo=Math.floor(passati/durataTaglio);
+    const i=ciclo%stili.length,t=passati%durataTaglio;
+    const stile=stili[i];
+    // Appoggia il OneBlade, prende le guance e tira la barba fino alla punta.
+    const appoggia=pulse(t,0,2.27,.39);
+    const mani=ease(t,.39,.78)-ease(t,1.58,1.88);
+    const gesto=modellaBarba(i,t), tira=gesto.crescita;
+    const taglio=unit((t-2.27)/1.62);
+    const posa=pulse(t,4.03,6.77,.39), gira=pulse(t,4.6,6.32,.42);
+    const usa=pulse(t,1.88,4.28,.39);
+    const alza=pulse(elapsed,0,intro,.3);
+    const esordio=ciclo===0;
+    if(elapsed<intro)pubblico(u,start);else fan(t,i);
+    const px=R(X-gira*(i===0?2:i===1?4:1));
+    room.shadow(px,Y,11);
+    const tic=sin(time*6), stupore=t>1.5&&t<2.1;
+    let h=actor('lui',px,Y,{dir:-1,skip:true,
+      lean:posa*(i===0?2:i===1?-2:1)-usa+mani*gesto.inclina,nod:-posa*2+usa+tic*.58+mani*gesto.cenno,
+      sway:-gira+posa*sin(time*4)*.68,
+      mood:stupore?'oh':usa>.5||mani>.8?'hug':posa>.4?(i===2?'happy':'wink'):'open'});
+    const cx=h.hx-1,cy=h.hy+10;
+    if(i===2&&posa>.15){
+      const occhiali=pulse(t,4.15,6.42,.27),yy=h.hy+6-R((1-occhiali)*6);
+      if(occhiali>.03){
+        box(cx-7,yy,15,1,'k');
+        for(const d of [-1,1]){
+          const xx=cx+4*d;
+          box(xx-3,yy,7,3,'?');box(xx-2,yy+3,5,1,'?');
+          box(xx-1,yy+1,3,1,'d');dot(xx+1,yy+1,'8');dot(xx,yy+2,'U');
+        }
+      }
+    }
+    const side=taglio<.5?-1:1;
+    const pass=ease(taglio,0,.435)-ease(taglio,.435,.56)+ease(taglio,.56,1);
+    const shift=ease(taglio,.435,.56);
+    const pianoX=X+14,pianoY=Y-12;
+    const bx=R(mix(mix(px+12+alza*2,cx-3+shift*7,usa),pianoX,appoggia));
+    const by=R(mix(mix(219+4*posa-3*alza,cy+10-10*pass,usa),pianoY,appoggia));
+    const grande=alza>.42;
+    const presa=by+(grande?14:11)-R(3*Math.max(usa,appoggia));
+    const pose=[[-7,12],[-10,15],[-11,10]][i];
+    const fx=px+mix(-7,pose[0]+(i===0?sin(t*11):0),posa);
+    const fy=h.y+mix(17,pose[1]+(i===2?2*tic:0),posa);
+    const sx=R(mix(fx,cx+gesto.sx,mani)), sy=R(mix(fy,cy+gesto.sy,mani));
+    const dx=R(mix(bx,cx+gesto.dx,mani)), dy=R(mix(presa,cy+gesto.dy,mani));
+    if(appoggia>.8)room.shadow(pianoX,Y+4,5);
+    arm('lui',h.x-5,h.y+13,sx,sy,-1-2*Math.max(mani,posa),false);
+    arm('lui',h.x+5,h.y+13,dx,dy,2+2*usa+mani,false);
+    barba(cx,cy,stile,tira,taglio,stili[(i+2)%3],esordio);
+    oneBlade(bx,by,grande);
+    if(mani>.55){
+      stamp('palmo',sx-3,sy-2);
+      stamp('palmo',dx-2,dy-2,true);
+      if(i===0&&tira>.05&&tira<.98){
+        for(const [x,y,d] of [[sx,sy,-1],[dx,dy,1]]){
+          stroke(x+d*5,y-3,x+d*6,y-6,1,'6');
+          dot(x+7*d,y-2,'W');
+        }
+      }else if(i===1){
+        if(t>.80&&t<1.09)segni(sx-3,sy,-1);
+        if(t>1.24&&t<1.59)segni(dx+3,dy,1);
+      }else if(i===2&&t>.72){
+        if(t<1.33){
+          for(const [x,y,d] of [[sx,sy,-1],[dx,dy,1]]){
+            stroke(x+4*d,y-2,x+5*d,y,1,'W');
+            dot(x+5*d,y+1,'6');
+          }
+        }else{
+          for(const d of [-1,1])stamp('shine',cx+8*d-2,cy+R(9*tira)-2);
+        }
+      }
+    }else{
+      stamp('hand',sx-2,sy-1);
+      stamp('hand',dx-2,dy-1);
+    }
+    if(elapsed<intro){sparkle(bx-5,by-1,elapsed*1.4);sparkle(bx+5,by+6,elapsed*1.4+.5)}
+    if(stupore)segni(h.hx-9,h.hy-1,-1);
+    if(usa>.6){
+      const q=R(2*sin(time*35));
+      for(let j=0;j<2;j++)box(bx+side*(5+j),by+4+q+3*j,1,2,j?'6':'W');
+    }
+    if(posa>.45){
+      sparkle(h.hx-10,h.hy+4,t*1.15);sparkle(h.hx+9,h.hy-2,t*1.15+.56);
+      sparkle(bx+3,by-3,t*1.15+.2);
+      if(t>4.35&&t<4.81)stamp('shine',h.hx-6+R(7*(t-4.35)),h.hy+4);
+    }
+  }
+  function dopo(u,start){
+    if(lei){pubblico(u,start);abbracci(u)}
+    else specchio(u,start);
+    const shrink=ease(u,4.81,5.53);
+    if(shrink<1){
+      ctx.save();ctx.globalAlpha=1-shrink;
+      pacco(centroPacco(u),fondo,5);ctx.restore();
+    }
+    confetti(centroPacco(u),fondo-16,u-3.45);
+  }
+  function render(t,opened=null,video=false){
+    time=t;
+    let u=opened==null?-1:t-opened;
+    room.start(t);
+    if(u<0){if(lei)foto(t%giroFoto);else segreto(t%giroSegreto)}
+    else if(u<fineScarto){pubblico(u,opened);apri(u)}
+    else dopo(u,opened);
+    room.finish(t);
+    const base=1+.22*ease(t,.18,2.46);
+    let zoom=base+.36*ease(u,0,1.53);
+    if(!lei)zoom+=.23*ease(u,3.35,5.92);
+    const w=180/zoom,h=320/zoom;
+    const sx=(180-w)*.482,sy=(320-h)*(.917+(lei?0:.026*ease(u,3.35,5.92)));
+    view.drawImage(world,sx,sy,w,h,0,0,canvas.width,canvas.height);
+    view.save();view.scale(scale,scale);
+    if(u<0&&!video){
+      const gx=R((regalo-sx)*zoom),yy=R((fondo-sy)*zoom+6+sin(t*4)*1.5);
+      arrow(view,gx,yy);
+      label(view,'TOCCA IL PACCO',90,293);
+    }
+    if(u>6){view.globalAlpha=ease(u,6,6.4);auguri(view,t,true)}
+    view.restore();
+  }
+  return render;
+}
