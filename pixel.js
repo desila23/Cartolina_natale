@@ -1,0 +1,206 @@
+const colori = {"k": "#160b12", "S": "#f8d5b3", "s": "#d9a67e", "U": "#5473a8", "u": "#3b5687", "d": "#26395e", "C": "#e8d9b0", "H": "#ba9062", "h": "#966d43", "J": "#6e4d2d", "g": "#705d63", "T": "#ab734e", "t": "#8f5b3c", "r": "#663d28", "P": "#363a4d", "p": "#222430", "O": "#ff7326", "o": "#f0561d", "c": "#bd3812", "Y": "#ffd269", "L": "#382c38", "l": "#221822", "x": "#5c3824", "m": "#85573b", "V": "#9878c4", "v": "#7859a3", "z": "#523978", "N": "#2c3854", "n": "#1d2438", "Q": "#8c72b0", "q": "#4a3766", "R": "#f03a47", "X": "#bd1e2c", "W": "#ffffff", "Z": "#c9bfde", "A": "#a85538", "a": "#7a3a29", "D": "#52221b", "G": "#3d1e15", "E": "#784327", "F": "#3e8c5e", "f": "#296b47", "e": "#1a4730", "I": "#f0ead8", "0": "#2c2a35", "9": "#1f1d26", "j": "#c7bfa9", "w": "#f5eedf", "y": "#ddd0b8", "K": "#c98e54", "B": "#b0713b", "M": "#8c6d4e", "b": "#6e5339", "1": "#9c562c", "2": "#733a1b", "3": "#b89fe8", "4": "#9072c9", "5": "#674c9c", "i": "#ff8fa8", "6": "#fff6bd", "7": "#d99d2b", "8": "#7ec4ff"};
+Object.assign(colori,{'+':'#d9f021','@':'#eed27b','%':'#fff0a1','&':'#c39244','?':'#08070c'});
+// Montatura marrone scuro. Il riflesso si ferma sopra le pupille.
+// Due lenti da 8 x 8, con ponte alto e angoli smussati.
+Object.assign(colori,{'~':'#46211b','^':'#351817',':':'#935946','=':'#e1d4d7'});
+const forme = {
+  "lei": [
+    ".....kkkkkkkkkk......",
+    "...kkaaaAAAaaAAkk....",
+    "..kaAAaaaaaaaAAAAk...",
+    ".k~:~~~~sss~:~~~~Ak..",
+    "k~====ss~s~====ss~aAk",
+    "k~WWSSSS~^~WWSSSS~Ak.",
+    "k~SSSSSS~^~SSSSSS~Ak.",
+    "k:SSSSSS~S~SSSSSS:Ak.",
+    "k~SSSSSS~S~SSSSSS~Dk.",
+    "ka~SSSS~SSS~SSSS~Dk..",
+    "kaD^~~~SSSSS~~~^Dk..."
+  ],
+  "leiSit": [
+    "...kkk0I0000I09kkk...",
+    ".kk00I0I0000I0I099kk.",
+    "k0I000I0kkkkkk00j9j9k",
+    "kI0I0kwwwwkkwwwyk0j9k",
+    "k0I0kkKBBBkkKBBBkk09k",
+    ".kkk0kKBBBkkKBBBk9kk.",
+    "...kkkMMbbkkMMbbkk...",
+    "....kkMMbbkkMMbbk....",
+    ".....kkkkk..kkkkk...."
+  ],
+  "lui": [
+    "......kkk..kkkk......",
+    "...kkkLLlkkLLllkk....",
+    "..kLLllllLLlllLLllk..",
+    ".kLllLLllllLLlllLllk.",
+    ".kLllLssLLlssLllLllk.",
+    "..kLkssssssssssssk...",
+    "..kLkSkkkkkSkkkkkk...",
+    "..kLkS9SkS999SkS9k...",
+    "..klkS9SkS9S9SkS9k...",
+    "...kSS99999S99999k...",
+    "...kkSSSSSssSSSSk...."
+  ],
+  "luiSit": [
+    "...kkkNNNNnnnnnnkkk..",
+    ".kNNNNNNnnnnnnnnnk...",
+    "kNNNNNNnkkkkknnnnnk..",
+    "kNNNNnnkQQQkkkQnnnk..",
+    "kNNNkkQQQRWQQQqqkk...",
+    ".kkkQQRWQQqqqqqkk....",
+    ".kQQQqqkk.kqqqqk.....",
+    ".kqqqqk....kqqqk.....",
+    "..kkkkk......kkk....."
+  ],
+  "tu": [
+    "......kkkk...........",
+    "...kkkUuuukkk........",
+    "..kUUUUuCCuuuk.......",
+    "..kUUuuuuuuuudkkk....",
+    ".kUudddddddduuuuuudk.",
+    ".kJJJLLLsssssLLLkkk..",
+    ".khhLSSSLSSSLSSSLk...",
+    ".kJLWSSSSLSLWSSSSLk..",
+    ".khLSSSSSLLLSSSSSLk..",
+    ".ksLSSSSSLSLSSSSSLk..",
+    "..kSLSSSLSSSLSSSLSk..",
+    "...kSLLLSSSSSLLLSk...",
+    "....kkssssssssskk...."
+  ],
+  "tuSit": [
+    "...kkkrrrrrrrrrkkk...",
+    "..kkkPPPPppppppkkk...",
+    "kPPPPPPppppppppppk...",
+    "kPPPPPpkkkkppppppk...",
+    "kPPPkkOOookkkppkpk...",
+    ".kkkPOYooOOoocckk....",
+    ".kOOoocckkOYYockk....",
+    ".koccckk..koccck.....",
+    "..kkkkk.....kkkk....."
+  ]
+};
+// Accessori e peluche. Le lettere usano la tavolozza delle figure originali.
+Object.assign(forme,{
+  // Il profilo scuro divide i paraorecchie aperti dal bavero del giubbotto.
+  orso:[
+    ".....kkkkkkkkk.....",
+    "....kIwwwIwwwIk....",
+    "...kyIwwyyywwIyk...",
+    "..kwyBKKKKKKKBywk..",
+    "..kIy1KkKKKkK1yIk..",
+    ".kww1BKHHKHHKB1wwk.",
+    ".kIyGBKsGGGsKBGyIk.",
+    ".kwjk1BKHGHKB1kjwk.",
+    "kyjkGwwyBBBywwGkjyk",
+    ".kkT1ywwy1ywwy1Tkk.",
+    "kww1TwTyyEyyTwT1wwk",
+    "kBykwTwyT1TywTwkyBk",
+    ".kk1TTwTTETTwTT1kk.",
+    "..kywwwwwIwwwwwyk..",
+    "...kjyyyymyyyyjk...",
+    "...kGmKKBGBKKmGk...",
+    "...kmKHHKBKHHKmk...",
+    "...k1KHKBGBKHK1k...",
+    "....kkkkkkkkkkk...."
+  ],
+  orsoVicino:[
+    "...........kkkkkkkkkkk...........",
+    ".........kIwwIwwwwwIwwIk.........",
+    "........k1IwwwwwIwwwwwI1k........",
+    ".......kyIwwIwwwwwwwIwwIyk.......",
+    "......kIwyByyyIyyyIyyyBywIk......",
+    "......kwwy1mBBBKBKBBBm1ywwk......",
+    ".....kIwy1BKHkHKKKHkHKB1ywIk.....",
+    "....kwwymBKHHKHHHHHKHHKBmywwk....",
+    "....kIwy1BKHKHGGGGGHKHKB1ywIk....",
+    "....kwIy1BKKHsHGGGHsHKKB1yIwk....",
+    "....kwyjGBKHsHHKGKHHsHKBGjywk....",
+    "...kIwwyG1BKKHHKKKHHKKB1GywwIk...",
+    "...kwyjG1BywwyyBBByywwyB1Gjywk...",
+    "..kIwyk1IwwwwwwyEywwwwwwI1kywIk..",
+    "..kyjTkIwwIwwwy1D1ywwwIwwIkTjyk..",
+    "..kkkT1ywwwwy1T1D1T1ywwwwy1Tkkk..",
+    "...kTTT1yyy1TTT1D1TTT1yyy1TTTk...",
+    ".kIwTTT1TTTTTyy1E1yyTTTTT1TTTwIk.",
+    "kywwyT1TTTTTyyy1E1yyyTTTTT1Tywwyk",
+    "kByIwy1TwwwwyTTyEyTTywwwwT1ywIyBk",
+    "kHBjyk1wyTywTTT1D1TTTwyTyw1kyjBHk",
+    ".kKBk1wyTTyITTT1D1TTTIyTTyw1kBKk.",
+    "..kkm1yTTTywTTT1D1TTTwyTTTy1mkk..",
+    "....k1TTTTyITTT1D1TTTIyTTTT1k....",
+    "....kIyIwwwwwwwwwwwwwwwwwIyIk....",
+    "....kywwIwwwIwwIyIwwIwwwIwwyk....",
+    ".....kjyjyyjyyyyMyyyyjyyjyjk.....",
+    ".....kGGGmBBBmmGGGmmBBBmGGGk.....",
+    ".....kGGmKHHHHKBGBKHHHHKmGGk.....",
+    ".....kGmKHHKHHHKBKHHHKHHKmGk.....",
+    ".....kG1KHKHHKHKGKHKHHKHK1Gk.....",
+    "......k1BKKKHKKBGBKKHKKKB1k......",
+    ".......kkkkkkkkkkkkkkkkkkk......."
+  ],
+  // Manico antracite, profili giallo-verdi e testina piatta argentata.
+  rasoio:[
+    'kkkkkkk','+WWIWI+','+jjZjj+','.kPp9k.','..k+k..','.+P09+.',
+    '.+0P9+.','.+WZ9+.','.+0p9+.','.+pIp+.','.+0p9+.','.+009+.',
+    '.+009+.','.+0p9+.','..kpk..','...k...'
+  ],
+  rasoioGrande:[
+    'kkkkkkkkk','+WWIWWIW+','+jZIjZIj+','kkPPPPpkk','.k0P9p9k.',
+    '..k+++k..','..+0k0+..','..+P09+..','..+P09+..','..+WWI+..',
+    '..+P09+..','..+P09+..','..+9I9+..','..+Pp9+..','..+Pp9+..',
+    '..+Pp9+..','..+0p9+..','..+0p9+..','..+0p9+..','..+0p9+..',
+    '..+0p9+..','..k009k..','...kkk...'
+  ],
+  palmo:['.kkk..','kSSSkk','kSsSSk','ksSSsk','.kkkk.'],
+  lunga:[
+    '.kkk..kkkkk..kkk.','.kLLkkllLllkkLlk.','.klLlllSSSllLllk.',
+    '.kLllkkkkkkkllLk.','..kllLLlllLLllk..','..klLllLlLlllLk..',
+    '..kLllLllllLllk..','...klLllLllllk...','...klllLlllLlk...',
+    '....klLllLllk....','.....klllLlk.....','......klllk......','.......kkk.......'
+  ],
+  francese:[
+    'kk....kk.kk....kk','kLk..kLLkLLk..kLk','kLkkkLllkllLkkkLk',
+    '.kLLllkk.kkllLLk.','..kkkk.....kkkk..'
+  ],
+  pizzetto:[
+    '.....kkk.kkk.....','....klllklllk....','....k.SSSSS.k....',
+    '......klllk......','......kLllk......','......klLlk......','.......klk.......','.......klk.......','........k........'
+  ],
+  italiana:[
+    '.kLk..kkkkk..kLk.','.kLLkkLLlLLkkLLk.','..kLLllWWWllLLk..',
+    '..kllLlllllLllk..','...kkLLlllLLkk...','.....kkkkkkk.....'
+  ],
+  macchina:[
+    '..kkk..kkk.',
+    '.kPPpkkWWk.',
+    'kNNNppppppk',
+    'kPpkUUkkRpk',
+    'kpkU8Wukkpk',
+    'kpk8uddkppk',
+    'kppkuukkppk',
+    '.kkkkkkkkk.'
+  ],
+  cuore:['.kk.kk.','kWikRRk','kiRRRXk','.kRRXk.','..kXk..','...k...'],
+  nodo:['..kkk.....kkk..','.kWYYk...kYY7k.','kY7kkYkkkYkk77k','kYk..kWYYk..k7k','.k777kYY7k777k.','..kkk7kkk7kkk..','...kYk...k7k...'],
+  lid:['.kkkkkkkkkkkkkkkkkkk.','kWWRRRRR6YY7RRRRRRRXk','kRRRRRRRYYY7RRRRRXXXk','kXXXXXXXYY77XXXXXXXXk','.kkkkkkkkkkkkkkkkkkk.'],
+  hand:['.kkk.','kSSSk','kSSsk','.kkk.'],
+  dita:['.kkkkk','kSSSSk','kSsskk','.kkk..'],
+  ciocca:['.kk.','kSSk','kSsk','kSsk','.kk.'],
+  spark:['...Y...','...Y...','..Y6Y..','YY6W6YY','..Y6Y..','...Y...','...Y...'],
+  shine:['..Y..','..6..','Y6W6Y','..6..','..Y..']
+});
+
+// Lo sguardo di Tu dopo il colpetto sulla spalla.
+Object.assign(forme,{
+  occhi:[
+    '.........&&&..',
+    '..&&&&..%@@?@.',
+    '.%@@?@@%@@@?@@',
+    '.%@@?@@%@@@@@@',
+    '.@@@@@@&@@@@@@',
+    '.@@@@@@.&@@@@.',
+    '..@@@@...&&&..',
+    '...&&.........'
+  ],
+  guanto:['.kkk.','k???k','k???k','.kkk.']
+});

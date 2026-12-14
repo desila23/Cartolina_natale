@@ -1,0 +1,84 @@
+// Gli stessi brevi effetti vengono sintetizzati nel browser e nei filmati.
+function suono(nome,sr){
+  const audio=new Float32Array(R(sr*1.35));
+  let seed=127;
+  function nota(start,dur,vol,f,g=f,type='tri'){
+    let phase=0,old=0;
+    for(let i=0;i<dur*sr;i++){
+      const u=i/(sr*dur);
+      phase+=(f+(g-f)*u)/sr;
+      const v=phase%1;
+      let y=4*Math.abs(v-.5)-1;
+      if(type==='pulse')y=v<.5?1:-1;
+      if(type==='noise'){
+        seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+        const w=seed/2147483648-1;y=w*.65-old*.38;old=w;
+      }
+      audio[R(start*sr)+i]+=vol*y*Math.min(1,i/(.002*sr))*Math.pow(1-u,2);
+    }
+  }
+  switch(nome){
+    case 'clic':
+      nota(0,.039,.155,980,240);nota(.01,.065,.27,0,0,'noise');
+      nota(.059,.046,.128,620,190);nota(.06,.069,.21,0,0,'noise');break;
+    case 'tocco':
+      nota(0,.085,.097,222,72);nota(.01,.048,.075,0,0,'noise');
+      nota(.07,.17,.047,310,134);break;
+    case 'occhi':
+      nota(.012,.153,.068,650,791);nota(.093,.179,.046,958,840);break;
+    case 'ronzio':{
+      let phase=0;
+      for(let j=0;j<sr*.76;j++){
+        const t=j/sr, env=Math.min(1,t/.038,(.76-t)/.09);
+        phase+=PI*2*(129+7*sin(t*16)+2*sin(t*77))/sr;
+        audio[j]=env*.022*(sin(phase)+.64*sin(phase*2)+.36*sin(phase*5)+.2*sin(phase*8));
+      }
+      break;
+    }
+    case 'via':
+      [523,659,784].forEach((n,i)=>nota(i*.073,.29,.097,n));break;
+    case 'carta':
+      for(let j=0;j<12;j++)nota(j*.031,.078+.028*sin(j),.073+.045*sin(j*4),0,0,'noise');break;
+    case 'pop':
+      nota(0,.15,.13,260,700);nota(.08,.14,.08,120,62);break;
+    case 'voce':
+      nota(0,.085,.044,360,470);
+      nota(.09,.079,.041,485,430);
+      nota(.17,.082,.041,395,300);break;
+    case 'luce':
+      [523,659,784,1047,1319,1568].forEach((n,i)=>{
+        nota(i*.097,.74,.134,n);nota(i*.097,.38,.034,n*2);
+      });break;
+    case 'stelle':
+      [1047,1319,1568].forEach((n,i)=>nota(i*.078,.36,.076,n));break;
+  }
+  return audio;
+}
+function cues(modo,da,a,open,play){
+  const lei=modo==='lei';
+  let at=(t,n)=>{if(da<t&&t<=a)play(n,t)};
+  if(open==null){
+    const period=lei?giroFoto:giroSegreto;
+    for(let i=Math.floor(Math.max(0,da)/period)*period;i<=a;i+=period){
+      if(lei){
+        for(const q of scatti)at(i+q,'clic');
+        at(i+6.51,'pop');
+      }else{
+        for(const q of [.94,1.58,2.16,2.68,3.10,3.53,3.91])at(i+q,'voce');
+        at(i+4.29,'tocco');at(i+4.47,'occhi');
+      }
+    }
+  }else{
+    for(const [dt,n] of [[.08,'via'],[.82,'carta'],[1.46,'carta'],[1.92,'pop'],[2.62,'carta'],[3.43,'luce']])at(open+dt,n);
+    const period=lei?6.45:durataTaglio;
+    const start=open+fineScarto+(lei?0:durataMostra);
+    const current=Math.max(0,Math.floor((da-start)/period));
+    for(let i=start+current*period;i<=a;i+=period){
+      if(lei)at(i+3.03,'stelle');
+      else{
+        at(i+2.25,'ronzio');at(i+3.09,'ronzio');
+        at(i+4.27,'stelle');
+      }
+    }
+  }
+}

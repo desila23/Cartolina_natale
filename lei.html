@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=contain">
+  <meta name="theme-color" content="#0b060b">
+  <title>Buon Natale, MOSCA!</title>
+  <link rel="stylesheet" href="base.css">
+  <link rel="icon" href="cuore.svg">
+</head>
+<body data-modo="lei">
+  <main>
+    <canvas id="stage" width="540" height="960" role="img" aria-label="Cartolina di Natale per MOSCA. Tre amici davanti al camino e un pacchetto rosa da aprire."></canvas>
+    <button id="inizio" aria-label="Apri la cartolina con la musica"></button>
+    <button hidden id="pacco" aria-label="Scarta il pacchetto"></button>
+    <button hidden class="icona" id="audio" aria-pressed="true" aria-label="Disattiva audio">
+      <svg viewBox="0 0 16 16" aria-hidden="true">
+        <path d="M1 6h3V5h1V4h1V3h2v10H6v-1H5v-1H4v-1H1Z"/>
+        <path class="on" d="M10 6h1v4h-1zM12 4h1v1h1v6h-1v1h-1v-2h1V6h-1z"/>
+        <path class="off" d="M10 6h1v1h-1zM11 7h1v1h-1zM12 8h1v1h-1zM13 9h1v1h-1zM14 10h1v1h-1zM10 10h1v1h-1zM11 9h1v1h-1zM13 7h1v1h-1zM14 6h1v1h-1z"/>
+      </svg>
+    </button>
+    <button hidden class="icona" id="ripeti" aria-label="Ricomincia con il pacco chiuso">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 1h2v2h5v1h2v2h1v6h-2v2H5v-2H3v-2h2v1h1v1h6v-2h1V7h-1V5H7v2H5V6H4V5H3V3h1V2h1z"/></svg>
+    </button>
+    <audio id="musica" loop preload="auto" playsinline></audio>
+  </main>
+  <noscript>Per aprire la cartolina attiva JavaScript.</noscript>
+  <script src="stanza.js"></script>
+  <script src="pixel.js"></script>
+  <script src="titoli.js"></script>
+  <script src="scena.js"></script>
+  <script src="suoni.js"></script>
+  <script src="controlli.js"></script>
+</body>
+</html>

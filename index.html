@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b060b">
+  <title>Le cartoline di Natale</title>
+  <link rel="icon" href="cuore.svg">
+  <link rel="stylesheet" href="base.css">
+  <style>
+    a{position:absolute;left:13%;width:74%;height:10%;top:68%;touch-action:manipulation}
+    a+a{top:79%}
+    a:focus-visible,a:hover{outline:2px solid #fff4cd}
+  </style>
+</head>
+<body>
+  <main>
+    <canvas id="stage" width="540" height="960" aria-label="Buon Natale! Scegli una cartolina."></canvas>
+    <a href="lei.html" aria-label="Per MOSCA"></a>
+    <a href="lui.html" aria-label="Per JJ"></a>
+  </main>
+  <script src="stanza.js"></script>
+  <script src="pixel.js"></script>
+  <script src="titoli.js"></script>
+  <script src="scena.js"></script>
+  <script>
+    const scene=new URLSearchParams(location.search).get('scene');
+    if(scene==='lei'||scene==='lui')location.replace(scene+'.html');
+    animaCopertina(document.getElementById('stage'),'lei',true);
+  </script>
+</body>
+</html>
