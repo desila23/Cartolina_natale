@@ -51,6 +51,8 @@ function suono(nome,sr){
       });break;
     case 'stelle':
       [1047,1319,1568].forEach((n,i)=>nota(i*.078,.36,.076,n));break;
+    case 'bacio':
+      nota(0,.055,.08,540,1080);nota(.04,.06,.055,920,640);break;
   }
   return audio;
 }
@@ -70,12 +72,14 @@ function cues(modo,da,a,open,play){
     }
   }else{
     for(const [dt,n] of [[.08,'via'],[.82,'carta'],[1.46,'carta'],[1.92,'pop'],[2.62,'carta'],[3.43,'luce']])at(open+dt,n);
-    const period=lei?6.45:durataTaglio;
+    const period=lei?giroOrso:durataTaglio;
     const start=open+fineScarto+(lei?0:durataMostra);
     const current=Math.max(0,Math.floor((da-start)/period));
     for(let i=start+current*period;i<=a;i+=period){
-      if(lei)at(i+3.03,'stelle');
-      else{
+      if(lei){
+        for(let k=0;k<7;k++)at(i+2.85+k*.4,'bacio');
+        at(i+6.15,'stelle');
+      }else{
         at(i+2.25,'ronzio');at(i+3.09,'ronzio');
         at(i+4.27,'stelle');
       }
