@@ -1,5 +1,5 @@
 // Parametri in secondi. Il tempo di apertura è indipendente dalla durata dell'attesa.
-const giroFoto = 12, giroSegreto = 10, giroOrso = 9.6, durataTaglio = 6.8, durataMostra = .93, fineScarto = 4.8;
+const giroFoto = 12, giroSegreto = 10, giroOrso = 9.6, durataTaglio = 8.0, durataMostra = .93, fineScarto = 4.8;
 const stili=['francese','pizzetto','italiana'];
 const scatti = [.88,1.37,2.1,2.51,3.39,3.88,4.2,4.91,5.27,5.61,5.94,6.23];
 const R = Math.round, sin = Math.sin, PI = Math.PI;
@@ -9,31 +9,27 @@ const pulse=(t,a,b,d=.28)=>ease(t,a,a+d)-ease(t,b-d,b);
 const mix=(x,y,u)=>x+(y-x)*u;
 // Copertina e stanza usano gli stessi capelli, occhiali ed espressioni.
 function testa({box,dot,stamp,stroke},time,id,hx,hy,bx,by,o){
-  const dir=o.dir, d={lei:'e',tu:'r',lui:'z'}[id];
+  const dir=o.dir, d={lei:'e',tu:'r',lui:'/'}[id];
   const girl=id==='lei', blue=id==='tu', flip=girl?dir>0:dir<0;
   const cx=R(hx)+(flip?-1:1)*(girl?-1:blue?0:1);
   function face(id,x,y,o){
     x=R(x);y=R(y);
+    if(o.back){
+      stamp(id+'Back',x-10,y,false);
+      return;
+    }
     // La visiera sale di un pixel. Occhi e mento conservano gli ancoraggi delle pose.
     stamp(id,x-10,y-(blue?1:0),flip);
-    const ey=y+(girl?6:7);
-    const jx=girl||blue?cx:x;
+    const ey=y+(blue?7:6);
+    const jx=cx;
     // Mento arrotondato e chiuso dal profilo scuro, così il volto resta intero in ogni posa.
-    if(!girl){
-      if(!blue)box(jx-5,y+10,11,1,'S');
-      box(jx-5,y+11,11,1,'k');box(jx-4,y+11,9,1,'S');
-      box(jx-4,y+12,9,1,'k');box(jx-3,y+12,7,1,'S');
-      dot(jx-3,y+12,'s');dot(jx+3,y+12,'s');
-      box(jx-3,y+13,7,1,'k');
-    }else{
-      box(jx-5,y+11,11,1,'k');box(jx-4,y+11,9,1,'S');
-      box(jx-4,y+12,9,1,'k');box(jx-3,y+12,7,1,'S');
-      dot(jx-3,y+12,'s');dot(jx+3,y+12,'s');
-      box(jx-3,y+13,7,1,'k');
-    }
+    box(jx-5,y+11,11,1,'k');box(jx-4,y+11,9,1,'S');
+    box(jx-4,y+12,9,1,'k');box(jx-3,y+12,7,1,'S');
+    dot(jx-3,y+12,'s');dot(jx+3,y+12,'s');
+    box(jx-3,y+13,7,1,'k');
     const mood=o.mood||'open';
     for(let d of [-1,1]){
-      const ex=cx+(girl||blue?4:3)*d;
+      const ex=cx+4*d;
       box(ex-1,ey,3,2,'S');
       if(mood==='happy'||mood==='tears'||(mood==='wink'&&d>0)){
         dot(ex,ey,'k');dot(ex-1,ey+1,'k');dot(ex+1,ey+1,'k');
@@ -42,16 +38,18 @@ function testa({box,dot,stamp,stroke},time,id,hx,hy,bx,by,o){
       }else{
         let r=ex+(o.dir||0);box(r,ey,1,2,'k');dot(ex,ey,'W');
       }
-      if(mood!=='open')box(blue?ex-1:cx+4*d-1,ey+2,2,1,'i');
+      if(mood!=='open')box(ex-1,ey+2,2,1,'i');
       if(o.cry){
         let drip=((time*1.6+(d>0?.5:0))%1);
         box(cx+d*4,ey+2,2,3,'8');dot(cx+d*4,ey+2,'W');
         if(drip<.78)box(cx+R(d*(4+drip*2)),ey+4+5*drip,1,2,'8');
       }
     }
-    const my=ey+(girl||blue?4:3);
+    const my=ey+4;
     if(o.bacio){
       box(cx-3,my,3,1,'X');box(cx-2,my+1,2,1,'R');
+    }else if(o.ammicca){
+      box(cx-2,my+1,3,1,'r');dot(cx+1,my,'r');
     }else if(o.talk){
       const shape=R(time*12)%5;
       if(shape===0)box(cx-2,my,4,1,'r');
@@ -87,7 +85,7 @@ function testa({box,dot,stamp,stroke},time,id,hx,hy,bx,by,o){
     }
   }
   // Collo sottile e centrato tra mento e scollo del maglione.
-  const mento=girl||blue?cx:R(hx), cima=R(hy)+11;
+  const mento=o.back?R(hx):cx, cima=R(hy)+11;
   // Per MOSCA i capelli scendono dietro il mento e lungo le spalle senza mai lasciare buchi sullo sfondo.
   if(girl){
     for(let j=R(hy)+7;j<=by+1;j++){
@@ -105,9 +103,9 @@ function testa({box,dot,stamp,stroke},time,id,hx,hy,bx,by,o){
     const centro=R(mix(mento,bx,unit((j-cima)/altezza)));
     box(centro-2,j,5,1,'k');
     box(centro-1,j,3,1,j===by+1?d:'s');
-    if(j===by&&hy<by-11)dot(centro,j,'S');
+    if(j===by&&hy<by-11&&!o.back)dot(centro,j,'S');
   }
-  box(bx-2,by+2,5,1,d);
+  if(!o.back)box(bx-2,by+2,5,1,d);
   face(id,hx,hy,o);
 }
 
@@ -147,7 +145,7 @@ function cartolina(canvas,modo) {
     let n=Math.max(Math.abs(R(a)-R(x)),Math.abs(R(b)-R(y)),1);
     for(let i=0;i<=n;i++)box(mix(x,a,i/n)-(size>>1),mix(y,b,i/n)-(size>>1),size,size,c);
   }
-  const shirt={lei:'Ffe',lui:'Vvz',tu:'Ttr'};
+  const shirt={lei:'Ffe',lui:'_-/',tu:'Ttr'};
   function arm(id,x,y,tx,ty,bend=0,hand=true) {
     let [l,m,d]=shirt[id], ex=(x+tx)/2+bend,ey=(y+ty)/2+(bend?2:1);
     for(let [size,c] of [[5,'k'],[3,d],[2,m]]){
@@ -176,6 +174,12 @@ function cartolina(canvas,modo) {
       box(xx-w-1,by+i,2*w+2,1,'k');box(xx-w,by+i,2*w,1,i>rows-3?d:m);
       if(i<rows-3)box(xx-w,by+i,2,1,l);
       box(xx+w-2,by+i,2,1,d);
+    }
+    // Stampa Gengar viola sulla maglietta nera di JJ (sul petto o grande sulla schiena).
+    if(id==='lui'){
+      const gx=R(bx+spalla*.35);
+      if(o.back)stamp('gengarBack',gx-6,by+1);
+      else stamp('gengarFront',gx-4,by+2);
     }
     testa(pennello,time,id,hx,hy,R(bx+spalla),by,{...o,dir});
     const arms=o.arms||[[-8,18],[8,18]];
@@ -496,42 +500,40 @@ function cartolina(canvas,modo) {
     const hug=unit(1-baci-show)*ease(t,0,.52);
     const sway=sin(4.09*t)*hug*2.7;
     const stretto=hug*(.86+.14*sin(6.5*t));
-    // Raffica di 7 baci sull'orsetto: MOSCA tiene l'orsetto di lato vicino al viso e lo riempie di baci con pioggia di cuori.
-    const spots=[-1,1,0,-1,1,0,-1];
+    // 5 baci chiari e ritmati: MOSCA porta l'orsetto leggermente a sinistra e lo avvicina dolcemente a ogni bacio.
+    const spots=[-1,1,0,-1,1];
     let smack=0, spot=0;
-    if(s>=2.85&&s<5.65){
-      const kIdx=Math.min(spots.length-1,Math.floor((s-2.85)/.4));
-      const kp=((s-2.85)%.4)/.4;
-      smack=sin(PI*unit(kp/.65))*baci;
+    if(s>=2.85&&s<5.95){
+      const kIdx=Math.min(spots.length-1,Math.floor((s-2.85)/.62));
+      const kp=((s-2.85)%.62)/.62;
+      smack=sin(PI*unit(kp/.55))*baci;
       spot=spots[kIdx];
     }
     room.shadow(X,Y,11);
     let h=actor('lei',X,Y,{dir:-1,skip:true,
-      lean:sway*.57-1*show-2*smack,
-      sway:sway+1.8*baci-1.2*smack,
-      nod:stretto*1.6-show+(.9+spot*.7)*smack-.5*baci*(1-smack),
-      bacio:baci>.32,
-      mood:show>.52?'tears':baci>.32?'happy':'hug',cry:true});
-    const px=h.x+sway*.42-5*show-9.5*baci+1.8*smack;
-    const py=h.y+19-stretto+6*show+show*.6*sin(5*t)-1.0*baci+spot*1.2*baci;
-    tieni(h,px,py,1+.75*show+.08*baci,stretto);
-    if(hug>.35){
+      lean:sway*.57-1*show-1.8*smack,
+      sway:sway+1.6*baci-1*smack,
+      nod:stretto*1.6-show+(.9+spot*.5)*smack-.4*baci*(1-smack),
+      bacio:baci>.35,
+      mood:show>.52?'tears':baci>.35?'happy':'hug',cry:true});
+    // Movimento leggero: orsetto leggermente a sinistra, poi avvicinato dolcemente al viso per il bacio.
+    const px=h.x+sway*.42-5*show-10.5*baci+3.2*smack;
+    const py=h.y+19-stretto+6*show+show*.6*sin(5*t)-1.4*baci-1*smack+spot*.8*baci;
+    tieni(h,px,py,1+.75*show,stretto);
+    if(hug>.55){
       love(h.hx-8,h.hy,t*.71,-1);
       love(h.hx+10,h.hy+1,t*.71+.31);
     }
-    // Pioggia di cuori e stelline dal punto di ogni singolo bacio dato all'orsetto.
+    // Cuori classici che escono direttamente dal punto di ogni singolo bacio, senza sovrapporsi a quelli dell'abbraccio.
     for(let k=0;k<spots.length;k++){
-      const age=s-(2.85+k*.4);
-      if(age<0||age>1.35)continue;
+      const age=s-(2.99+k*.62);
+      if(age<0||age>1.15)continue;
       const dirK=k%2?1:-1;
-      const kx=px+4, ky=py-4+spots[k]*2;
-      const hx=kx+dirK*(2.5+(k%3)*3.5)*age+sin(age*9+k)*1.5;
-      const hy=ky-3-age*17-3.5*sin(PI*unit(age/.45));
-      stamp(k%3===1?'cuoricino':'cuore',hx-3,hy-3);
-      if(age<.24){
-        stamp('cuoricino',kx-2,ky-3);
-        sparkle(kx+dirK*3,ky-4,age*4);
-      }
+      const kx=px+4, ky=py-5+spots[k]*1.5;
+      const hx=kx+dirK*(2+(k%3)*2.5)*age+sin(age*7+k)*1.4;
+      const hy=ky-2-age*16;
+      stamp('cuore',hx-3,hy-3);
+      if(age<.18)sparkle(kx+dirK*2,ky-3,age*5);
     }
     if(show>.35){
       sparkle(px-15,py-6,t*1.25);
@@ -581,7 +583,7 @@ function cartolina(canvas,modo) {
     }
   }
   function fan(t,i){
-    const r=pulse(t,3.98,6.65,.32), risata=pulse(t,.87,2.38,.29);
+    const r=pulse(t,3.98,7.78,.32), risata=pulse(t,.87,2.38,.29);
     for(const [id,x,d] of [['tu',postoTu,-1],['lei',postoAmico,1]]){
       const battito=sin(14*time+d), salta=(r+risata)*Math.max(0,battito);
       const ride=r>.12||risata>.3;
@@ -631,34 +633,28 @@ function cartolina(canvas,modo) {
     const i=ciclo%stili.length,t=passati%durataTaglio;
     const stile=stili[i];
     // Appoggia il OneBlade, prende le guance e tira la barba fino alla punta.
-    const appoggia=pulse(t,0,2.27,.39);
+    const back=i===2&&t>=4.63&&t<6.33;
+    const tele=i===2?Math.max(pulse(t,4.5,4.76,.09),pulse(t,6.2,6.46,.09)):0;
+    const ammicca=i===2&&t>=6.33&&t<7.85;
+    const abbassa=i===2?pulse(t,6.62,7.62,.22):0;
+    const appoggia=Math.max(pulse(t,0,2.27,.39),i===2?pulse(t,4.35,7.85,.28):0);
     const mani=ease(t,.39,.78)-ease(t,1.58,1.88);
     const gesto=modellaBarba(i,t), tira=gesto.crescita;
     const taglio=unit((t-2.27)/1.62);
-    const posa=pulse(t,4.03,6.77,.39), gira=pulse(t,4.6,6.32,.42);
+    const posa=pulse(t,4.03,7.85,.39), gira=pulse(t,4.6,7.4,.42);
     const usa=pulse(t,1.88,4.28,.39);
     const alza=pulse(elapsed,0,intro,.3);
     const esordio=ciclo===0;
     if(elapsed<intro)pubblico(u,start);else fan(t,i);
-    const px=R(X-gira*(i===0?2:i===1?4:1));
+    const px=R(X-gira*(i===0?2:i===1?4:ammicca?2:0));
     room.shadow(px,Y,11);
     const tic=sin(time*6), stupore=t>1.5&&t<2.1;
-    let h=actor('lui',px,Y,{dir:-1,skip:true,
-      lean:posa*(i===0?2:i===1?-2:1)-usa+mani*gesto.inclina,nod:-posa*2+usa+tic*.58+mani*gesto.cenno,
-      sway:-gira+posa*sin(time*4)*.68,
-      mood:stupore?'oh':usa>.5||mani>.8?'hug':posa>.4?(i===2?'happy':'wink'):'open'});
+    let h=actor('lui',px,Y,{dir:-1,back,ammicca,skip:true,
+      lean:back?0:ammicca?-1.6:posa*(i===0?2:i===1?-2:1)-usa+mani*gesto.inclina,
+      nod:back?.5*sin(time*4):ammicca?-1+.3*sin(time*5):-posa*2+usa+tic*.58+mani*gesto.cenno,
+      sway:back?.7*sin(time*4):ammicca?-1:(-gira+posa*sin(time*4)*.68),
+      mood:stupore?'oh':usa>.5||mani>.8?'hug':ammicca?(abbassa>.28?'wink':'happy'):posa>.4?(i===2?'happy':'wink'):'open'});
     const cx=h.hx-1,cy=h.hy+10;
-    if(i===2&&posa>.15){
-      const occhiali=pulse(t,4.15,6.42,.27),yy=h.hy+6-R((1-occhiali)*6);
-      if(occhiali>.03){
-        box(cx-7,yy,15,1,'k');
-        for(const d of [-1,1]){
-          const xx=cx+4*d;
-          box(xx-3,yy,7,3,'?');box(xx-2,yy+3,5,1,'?');
-          box(xx-1,yy+1,3,1,'d');dot(xx+1,yy+1,'8');dot(xx,yy+2,'U');
-        }
-      }
-    }
     const side=taglio<.5?-1:1;
     const pass=ease(taglio,0,.435)-ease(taglio,.435,.56)+ease(taglio,.56,1);
     const shift=ease(taglio,.435,.56);
@@ -667,15 +663,32 @@ function cartolina(canvas,modo) {
     const by=R(mix(mix(219+4*posa-3*alza,cy+10-10*pass,usa),pianoY,appoggia));
     const grande=alza>.42;
     const presa=by+(grande?14:11)-R(3*Math.max(usa,appoggia));
-    const pose=[[-7,12],[-10,15],[-11,10]][i];
+    const pose=[[-7,12],[-10,15],[-10,10]][i];
     const fx=px+mix(-7,pose[0]+(i===0?sin(t*11):0),posa);
     const fy=h.y+mix(17,pose[1]+(i===2?2*tic:0),posa);
-    const sx=R(mix(fx,cx+gesto.sx,mani)), sy=R(mix(fy,cy+gesto.sy,mani));
-    const dx=R(mix(bx,cx+gesto.dx,mani)), dy=R(mix(presa,cy+gesto.dy,mani));
+    const sx=R(back?h.x-9:ammicca?mix(h.x-8,cx-6,abbassa):mix(fx,cx+gesto.sx,mani));
+    const sy=R(back?h.y+18:ammicca?mix(h.y+17,h.hy+7+abbassa,abbassa):mix(fy,cy+gesto.sy,mani));
+    const dx=R(back?h.x+9:ammicca?h.x+8:mix(bx,cx+gesto.dx,mani));
+    const dy=R(back?h.y+18:ammicca?h.y+18:mix(presa,cy+gesto.dy,mani));
     if(appoggia>.8)room.shadow(pianoX,Y+4,5);
-    arm('lui',h.x-5,h.y+13,sx,sy,-1-2*Math.max(mani,posa),false);
-    arm('lui',h.x+5,h.y+13,dx,dy,2+2*usa+mani,false);
-    barba(cx,cy,stile,tira,taglio,stili[(i+2)%3],esordio);
+    arm('lui',h.x-(back?6:5),h.y+13,sx,sy,back?-2:ammicca?-2:-1-2*Math.max(mani,posa),false);
+    arm('lui',h.x+(back?6:5),h.y+13,dx,dy,back?2:ammicca?1:2+2*usa+mani,false);
+    if(!back)barba(cx,cy,stile,tira,taglio,stili[(i+2)%3],esordio);
+    if(i===2&&!back&&posa>.15){
+      const occhiali=pulse(t,4.08,7.78,.24);
+      const yy=h.hy+5-R((1-occhiali)*6)+R(abbassa*2);
+      if(occhiali>.5)box(cx-7,h.hy+9,15,1,'S');
+      if(abbassa>.35){
+        // Sguardo ammiccante sopra la montatura abbassata: occhi che guardano verso MOSCA e TU con strizzata d'occhio.
+        box(cx-7,h.hy+5,15,2,'S');
+        // Occhio sinistro (verso MOSCA e TU): aperto che guarda a sinistra.
+        box(cx-5,h.hy+5,2,2,'k');dot(cx-4,h.hy+5,'W');
+        // Occhio destro: strizzata d'occhio ammiccante!
+        dot(cx+4,h.hy+5,'k');dot(cx+3,h.hy+6,'k');dot(cx+5,h.hy+6,'k');
+      }
+      if(occhiali>.03)stamp('occhialiFoto',cx-8,yy);
+      if(abbassa>.35&&t>6.72&&t<7.5)sparkle(cx-7,yy+1,t*2.8);
+    }
     oneBlade(bx,by,grande);
     if(mani>.55){
       stamp('palmo',sx-3,sy-2);
@@ -702,16 +715,27 @@ function cartolina(canvas,modo) {
       stamp('hand',sx-2,sy-1);
       stamp('hand',dx-2,dy-1);
     }
+    // Lampo di teletrasporto viola stile Gengar durante la girata di schiena e il ritorno.
+    if(tele>.08){
+      for(let k=-8;k<=8;k+=4){
+        const hBar=R(24*tele);
+        box(px+k,Y-24+(k&4?2:0),2,hBar,k%8===0?'W':'*');
+      }
+      stamp('spark',px-3,Y-16);
+      stamp('shine',px+6,Y-22);
+    }
     if(elapsed<intro){sparkle(bx-5,by-1,elapsed*1.4);sparkle(bx+5,by+6,elapsed*1.4+.5)}
     if(stupore)segni(h.hx-9,h.hy-1,-1);
     if(usa>.6){
       const q=R(2*sin(time*35));
       for(let j=0;j<2;j++)box(bx+side*(5+j),by+4+q+3*j,1,2,j?'6':'W');
     }
-    if(posa>.45){
+    if(back){
+      sparkle(px-9,h.y+14,t*1.5);sparkle(px+9,h.y+18,t*1.5+.5);
+    }else if(posa>.45){
       sparkle(h.hx-10,h.hy+4,t*1.15);sparkle(h.hx+9,h.hy-2,t*1.15+.56);
-      sparkle(bx+3,by-3,t*1.15+.2);
-      if(t>4.35&&t<4.81)stamp('shine',h.hx-6+R(7*(t-4.35)),h.hy+4);
+      if(i!==2)sparkle(bx+3,by-3,t*1.15+.2);
+      if(t>4.2&&t<4.55)stamp('shine',h.hx-6+R(7*(t-4.2)),h.hy+4);
     }
   }
   function dopo(u,start){

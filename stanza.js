@@ -419,7 +419,7 @@ function quadro(c){
     drawPixelText(c,'WANTED',20,61,ink);
     rect(c,18,68,28,21,ink);rect(c,19,69,26,19,'#ffdc90');
     rect(c,25,83,14,5,'#82503e');rect(c,28,82,8,4,papier);
-    drawBitmap(c,22,70,forme.lui,{k:'#321e1c',L:'#855038',l:'#4e2c29',S:'#ffe09e',s:'#cd9055','9':'#4b231d'});
+    drawBitmap(c,22,70,forme.lui,{k:'#321e1c',L:'#855038',l:'#4e2c29',S:'#ffe09e',s:'#cd9055','9':'#4b231d',W:'#fff2ca'});
     rect(c,28,80,10,3,'#ffda8c');rect(c,30,81,5,1,ink);
     drawPixelText(c,'JJ',28,91,ink);
     rect(c,19,93,7,1,ink);rect(c,37,93,7,1,ink);
@@ -1312,10 +1312,69 @@ function drawStaticChristmasTree(c) {
     px(c, midX, gy - 1, ribCol);
     px(c, midX + 1, gy - 1, ribCol);
   }
+  // Panettone al cioccolato con pirottino plissettato, cupola dorata e glassa colante.
+  function drawPanettone(gx, gy, large) {
+    const pal = {
+      k: OUTLINE,
+      c: '#361911', // cioccolato fondente
+      C: '#54281b', // cioccolato medio
+      h: '#804530', // riflesso glassa
+      d: '#c7833a', // impasto cupola
+      D: '#e5a755', // impasto chiaro
+      p: '#6e3a22', // pirottino marrone
+      P: '#8f5133', // pieghe chiare pirottino
+      s: '#4a2415', // pieghe scure pirottino
+      g: '#f2cf68', // fascetta oro
+      n: '#fff0c2', // granella / gocce chiare
+    };
+    const big = [
+      '....kkkkkkk....',
+      '..kkcChCCcckk..',
+      '.kcChCccCcCcck.',
+      '.kccCccCccCcck.',
+      'kdcCcddccCcccdk',
+      'kDdDcDDcDDccDdk',
+      'kDddDDDDddDdddk',
+      'kkkkkkkkkkkkkkk',
+      'kPpsPpsPpsPpsPk',
+      'kPpsPpsPpsPpsPk',
+      'kgggggggggggggk',
+      'kPpsPpsPpsPpsPk',
+      'kPpsPpsPpsPpsPk',
+      'kPpsPpsPpsPpsPk',
+      '.kkkkkkkkkkkkk.'
+    ];
+    const small = [
+      '...kkkkkk...',
+      '.kkcChCcckk.',
+      'kcChCccCccck',
+      'kdcCcdccCcdk',
+      'kDdDDDcDDddk',
+      'kkkkkkkkkkkk',
+      'kPpsPpsPpsPk',
+      'kggggggggggk',
+      'kPpsPpsPpsPk',
+      'kPpsPpsPpsPk',
+      '.kkkkkkkkkk.'
+    ];
+    const art = large ? big : small;
+    rect(c, gx + 1, gy + art.length, art[0].length - 2, 1, '#170c0b');
+    drawBitmap(c, gx, gy, art, pal);
+    // Scagliette / gocce di cioccolato sulla glassa.
+    px(c, gx + (large ? 5 : 4), gy + 2, pal.n);
+    px(c, gx + (large ? 9 : 7), gy + 3, pal.n);
+    if (large) px(c, gx + 7, gy + 1, pal.h);
+  }
   drawBaseGift(7,  201, 13, 12, '#a82235', '#d9384e', '#f0cf65');
-  drawBaseGift(18, 204, 10, 10, '#235e8c', '#3b82b8', '#f0e6d2');
-  drawBaseGift(39, 200, 12, 13, '#236e42', '#39965c', '#e6394e');
-  drawBaseGift(48, 204, 10, 10, '#b87d24', '#e3a83b', '#c42138');
+  if (ballet) {
+    drawPanettone(19, 203, false);
+    drawBaseGift(36, 200, 11, 13, '#236e42', '#39965c', '#e6394e');
+    drawPanettone(46, 199, true);
+  } else {
+    drawBaseGift(18, 204, 10, 10, '#235e8c', '#3b82b8', '#f0e6d2');
+    drawBaseGift(39, 200, 12, 13, '#236e42', '#39965c', '#e6394e');
+    drawBaseGift(48, 204, 10, 10, '#b87d24', '#e3a83b', '#c42138');
+  }
 }
 
 // =====================================================================

@@ -3,6 +3,8 @@ Object.assign(colori,{'+':'#d9f021','@':'#eed27b','%':'#fff0a1','&':'#c39244','?
 // Montatura marrone scuro. Il riflesso si ferma sopra le pupille.
 // Due lenti da 8 x 8, con ponte alto e angoli smussati.
 Object.assign(colori,{'~':'#46211b','^':'#351817',':':'#935946','=':'#e1d4d7'});
+// Maglietta nera Gengar (tono base, luce, ombra e viola neon della stampa).
+Object.assign(colori,{'_':'#363447','-':'#1f1e2b','/':'#12111a','*':'#be84ff','$':'#8645de'});
 const forme = {
   "lei": [
     ".....kkkkkkkkkk......",
@@ -34,12 +36,26 @@ const forme = {
     "..kLLllllLLlllLLllk..",
     ".kLllLLllllLLlllLllk.",
     ".kLllLssLLlssLllLllk.",
-    "..kLkssssssssssssk...",
-    "..kLkSkkkkkSkkkkkk...",
-    "..kLkS9SkS999SkS9k...",
-    "..klkS9SkS9S9SkS9k...",
-    "...kSS99999S99999k...",
-    "...kkSSSSSssSSSSk...."
+    ".kLk9999999s9999999k.",
+    ".kLk9WSSSS999WSSSS9k.",
+    ".kLk9SSSSS9S9SSSSS9k.",
+    "..kl9SSSSS9S9SSSSS9k.",
+    "...k9999999S9999999k.",
+    "...kkSSSSSSSSSSSSSk.."
+  ],
+  "luiBack": [
+    "......kkk..kkkk......",
+    "...kkkLLlkkLLllkk....",
+    "..kLLllllLLlllLLllk..",
+    ".kLllLLllllLLlllLllk.",
+    ".kLllLLllLLllLLlLllk.",
+    ".kLLlLLllllLLllLLllk.",
+    ".kLllLllLLllLLllLllk.",
+    "..kLllLLllLLllLLllk..",
+    "..kllLLllllLLllLLlk..",
+    "...kkllLllLLllLllk...",
+    "....kkkllllLlllkk....",
+    ".....kkkkkkkkkkk....."
   ],
   "luiSit": [
     "...kkkNNNNnnnnnnkkk..",
@@ -166,9 +182,41 @@ Object.assign(forme,{
     '.....kkk.kkk.....','....klllklllk....','....k.SSSSS.k....',
     '......klllk......','......kLllk......','......klLlk......','.......klk.......','.......klk.......','........k........'
   ],
+  // Baffetti leggeri e barbetta curata sul mento (Foto 1).
   italiana:[
-    '.kLk..kkkkk..kLk.','.kLLkkLLlLLkkLLk.','..kLLllWWWllLLk..',
-    '..kllLlllllLllk..','...kkLLlllLLkk...','.....kkkkkkk.....'
+    '.....lLL.LLl.....',
+    '.................',
+    '.....lLlllLl.....',
+    '......klllk......'
+  ],
+  // Stampa Gengar viola sul petto (Foto 2) e grande sulla schiena (Foto 3).
+  gengarFront:[
+    '$$$$$$$$$',
+    '$*..$..*$',
+    '$.*...*.$',
+    '$.$*.*$.$',
+    '$.$***$.$',
+    '$$$$$$$$$',
+    '..$.$$...'
+  ],
+  gengarBack:[
+    '.*.........*.',
+    '.**.$*$*$.**.',
+    '..$*.....*$..',
+    '.$..*$.$*..$.',
+    '$..$.....$..$',
+    '$..*$$$$$*..$',
+    '.$.$*****$.$.',
+    '..$*.....*$..',
+    '.*..$...$..*.',
+    '..*.......*..'
+  ],
+  // Occhiali da sole sportivi avvolgenti neri (Foto 1), compatti e aderenti.
+  occhialiFoto:[
+    '.kkkkkkkkkkkkkkk.',
+    'k??==??kkk??==??k',
+    'k??W???k.k??W???k',
+    '.kkkkkk...kkkkkk.'
   ],
   macchina:[
     '..kkk..kkk.',
