@@ -190,7 +190,7 @@ function copertina(canvas,modo,menu=false,t=0){
       for(let q=0;q<=n;q++)box(R(mix(i,k,q/n))-(r>>1),R(mix(j,l,q/n))-(r>>1),r,r,col);
     }
     box(-6,12,12,4,'k');box(-5,12,10,4,id==='lei'?')':'-');
-    if(id==='lei'){box(-5,15,10,1,'{');dot(-3,14,'!');dot(-2,14,'!');box(-1,14,3,1,'#');dot(2,14,'!');dot(3,14,'!');}
+    if(id==='lei'){box(-5,15,10,1,'{');dot(-4,14,'!');dot(-3,14,'#');dot(0,14,'!');dot(1,14,'#');dot(3,14,'!');dot(4,14,'#');}
     testa({box,dot,stamp,stroke},t,id,0,0,0,12,{dir:-1,mood:'happy'});
   }
   if(menu){volto('lei',68);volto('lui',112)}else volto(modo,90);
