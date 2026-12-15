@@ -3,8 +3,8 @@ Object.assign(colori,{'+':'#d9f021','@':'#eed27b','%':'#fff0a1','&':'#c39244','?
 // Montatura marrone scuro. Il riflesso si ferma sopra le pupille.
 // Due lenti da 8 x 8, con ponte alto e angoli smussati.
 Object.assign(colori,{'~':'#46211b','^':'#351817',':':'#935946','=':'#e1d4d7'});
-// Maglietta nera Gengar, montatura nera di JJ, pantaloni grigio lavato e maglione bianco Baby Yoda di MOSCA.
-Object.assign(colori,{'_':'#363447','-':'#1f1e2b','/':'#12111a','*':'#be84ff','$':'#8645de','<':'#1c1a22','>':'#686a73','[':'#4d4f57',']':'#32333b','{':'#cfd0dc','}':'#e4e5ee','(':'#abaab8',')':'#f7f7fa'});
+// Maglietta nera Gengar/Batman, montatura nera di JJ, pantaloni grigio lavato, maglione bianco Baby Yoda verde di MOSCA.
+Object.assign(colori,{'_':'#363447','-':'#1f1e2b','/':'#12111a','*':'#be84ff','$':'#8645de','<':'#1c1a22','>':'#686a73','[':'#4d4f57',']':'#32333b','{':'#cfd0dc','}':'#e4e5ee','(':'#abaab8',')':'#f7f7fa','!':'#6bbd7a','#':'#468f56','|':'#ffe226'});
 const forme = {
   "lei": [
     ".....kkkkkkkkkk......",
@@ -189,15 +189,24 @@ Object.assign(forme,{
     '.....lLlllLl.....',
     '......klllk......'
   ],
-  // Stampa nera di Baby Yoda (Grogu con la tazza) sul maglione bianco di MOSCA.
+  // Baby Yoda verde con orecchie lunghe, occhioni neri e tunica beige sul maglione bianco di MOSCA.
   babyYoda:[
-    '...k999k...',
-    'k99.....99k',
-    '.kk.k.k.kk.',
-    '...k9.9k...',
-    '..k.9k9.k..',
-    '..k..9..k..',
-    '...k999k...'
+    '...!!!!!...',
+    '!!i!!#!!i!!',
+    '.#!k!!!k!#.',
+    '...#####...',
+    '..yyyyyyy..',
+    '..yMybyMy..',
+    '..bMMbMMb..'
+  ],
+  // Logo Batman ovale giallo-nero sul maglione nero di TU.
+  batmanLogo:[
+    '..|||||||..',
+    '.|||k|k|||.',
+    '|kk|kkk|kk|',
+    '|kkkkkkkkk|',
+    '.||k|k|k||.',
+    '..|||||||..'
   ],
   // Smartphone nero tenuto in verticale da JJ per fare foto a MOSCA.
   telefono:[
