@@ -153,12 +153,17 @@ function cartolina(canvas,modo) {
     for(let i=0;i<=n;i++)box(mix(x,a,i/n)-(size>>1),mix(y,b,i/n)-(size>>1),size,size,c);
   }
   const shirt={lei:'W){',lui:'_-/',tu:'_-/'};
+  function miniRex(x,y){
+    x=R(x);y=R(y);
+    dot(x,y-1,'!');dot(x+1,y-1,'!');dot(x,y,'#');dot(x-1,y,'!');
+  }
   function arm(id,x,y,tx,ty,bend=0,hand=true) {
     let [l,m,d]=shirt[id], ex=(x+tx)/2+bend,ey=(y+ty)/2+(bend?2:1);
     for(let [size,c] of [[5,'k'],[3,d],[2,m]]){
       stroke(x,y,ex,ey,size,c);stroke(ex,ey,tx,ty,size,c);
     }
     stroke(x-1,y-1,ex-1,ey-1,1,l);
+    if(id==='lei'&&Math.hypot(tx-x,ty-y)>5)miniRex(ex,ey);
     if(hand)stamp('hand',tx-2,ty-1);
   }
   const pennello={box,dot,stamp,stroke};
@@ -315,6 +320,7 @@ function cartolina(canvas,modo) {
         stroke(ex,ey,wx,wy,w,c);
       }
       stroke(ex-1,ey-1,wx-1,wy-1,1,'W');
+      miniRex(mix(ex,wx,.35),mix(ey,wy,.35));
       if(wy<h.y+14&&d>0&&posa===1)stamp('ciocca',wx-2,wy-2);
       else stamp('dita',wx-2,wy-1,d>0||(posa===2&&bacio>.46));
     }
