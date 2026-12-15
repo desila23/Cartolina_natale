@@ -182,13 +182,13 @@ function cartolina(canvas,modo) {
       if(i<rows-3)box(xx-w,by+i,2,1,l);
       box(xx+w-2,by+i,2,1,d);
     }
-    // Stampe sulle maglie: Gengar su JJ, Baby Yoda verde su MOSCA, logo Batman su TU.
+    // Stampe sulle maglie: Gengar su JJ, motivo dinosauri Rex su MOSCA, logo Batman su TU.
     const gx=R(bx+spalla*.35);
     if(id==='lui'){
       if(o.back)stamp('gengarBack',gx-6,by+1);
       else stamp('gengarFront',gx-4,by+2);
     }else if(id==='lei'){
-      stamp('babyYoda',gx-5,by+2);
+      stamp('rexPattern',gx-5,by+1);
     }else if(id==='tu'){
       stamp('batmanLogo',gx-5,by+2);
     }
