@@ -1312,64 +1312,65 @@ function drawStaticChristmasTree(c) {
     px(c, midX, gy - 1, ribCol);
     px(c, midX + 1, gy - 1, ribCol);
   }
-  // Panettone al cioccolato con pirottino plissettato, cupola dorata e glassa colante.
-  function drawPanettone(gx, gy, large) {
+  // Panettoni al cioccolato: cupola a fungo dorata sporgente, pirottino plissettato e uno con fetta mancante.
+  function drawPanettone(gx, gy, sliced) {
     const pal = {
       k: OUTLINE,
-      c: '#361911', // cioccolato fondente
-      C: '#54281b', // cioccolato medio
-      h: '#804530', // riflesso glassa
-      d: '#c7833a', // impasto cupola
-      D: '#e5a755', // impasto chiaro
-      p: '#6e3a22', // pirottino marrone
-      P: '#8f5133', // pieghe chiare pirottino
-      s: '#4a2415', // pieghe scure pirottino
-      g: '#f2cf68', // fascetta oro
-      n: '#fff0c2', // granella / gocce chiare
+      c: '#34170f', // cioccolato fondente / gocce
+      C: '#542719', // glassa cioccolato
+      h: '#854b35', // riflesso lucido glassa
+      d: '#b86e28', // crosta cotta dorata
+      D: '#e09a43', // crosta chiara cupola
+      Y: '#ffe484', // mollica gialla soffice interna
+      y: '#e8b648', // ombra mollica interna
+      o: '#c48a2c', // angolo interno fetta
+      p: '#69371e', // pirottino marrone
+      P: '#874c2c', // piega chiara pirottino
+      s: '#472212', // piega scura pirottino
     };
-    const big = [
-      '....kkkkkkk....',
-      '..kkcChCCcckk..',
-      '.kcChCccCcCcck.',
-      '.kccCccCccCcck.',
-      'kdcCcddccCcccdk',
-      'kDdDcDDcDDccDdk',
-      'kDddDDDDddDdddk',
-      'kkkkkkkkkkkkkkk',
-      'kPpsPpsPpsPpsPk',
-      'kPpsPpsPpsPpsPk',
-      'kgggggggggggggk',
-      'kPpsPpsPpsPpsPk',
-      'kPpsPpsPpsPpsPk',
-      'kPpsPpsPpsPpsPk',
-      '.kkkkkkkkkkkkk.'
+    const cutArt = [
+      '....kkkkkkkk....',
+      '..kkCchCCcCCkk..',
+      '.kCchcCCCcCcCCk.',
+      'kDCcCCddCCcdccDk',
+      'kDDddDDkoYyykDDk',
+      'kDddDDdkoYcYykdk',
+      '.kdddddkoyYYykk.',
+      '..kpPspkoYYcyk..',
+      '..kpPspkoYcYYk..',
+      '..kpPspkoYYyYk..',
+      '..kpPspkoYcyYk..',
+      '..kpPspkoYYcYk..',
+      '..kpPspkoYcYYk..',
+      '..kpPspkoYYYyk..',
+      '...kpPskkkkkk...',
+      '....kkkk........'
     ];
-    const small = [
-      '...kkkkkk...',
-      '.kkcChCcckk.',
-      'kcChCccCccck',
-      'kdcCcdccCcdk',
-      'kDdDDDcDDddk',
-      'kkkkkkkkkkkk',
-      'kPpsPpsPpsPk',
-      'kggggggggggk',
-      'kPpsPpsPpsPk',
-      'kPpsPpsPpsPk',
-      '.kkkkkkkkkk.'
+    const wholeArt = [
+      '...kkkkkkk...',
+      '.kkCchCCcCkk.',
+      'kCchCccCCcCCk',
+      'kDCcDdCDdCcDk',
+      'kDDdDDDddDDDk',
+      '.kdddddddddk.',
+      '.kpPspPspPsk.',
+      '.kpPspPspPsk.',
+      '.kpPspPspPsk.',
+      '.kpPspPspPsk.',
+      '.kpPspPspPsk.',
+      '..kpPspPspk..',
+      '...kkkkkkk...'
     ];
-    const art = large ? big : small;
-    rect(c, gx + 1, gy + art.length, art[0].length - 2, 1, '#170c0b');
+    const art = sliced ? cutArt : wholeArt;
+    const sw = sliced ? 10 : art[0].length - 4;
+    rect(c, gx + 2, gy + art.length, sw, 1, '#170c0b');
     drawBitmap(c, gx, gy, art, pal);
-    // Scagliette / gocce di cioccolato sulla glassa.
-    px(c, gx + (large ? 5 : 4), gy + 2, pal.n);
-    px(c, gx + (large ? 9 : 7), gy + 3, pal.n);
-    if (large) px(c, gx + 7, gy + 1, pal.h);
   }
   drawBaseGift(7,  201, 13, 12, '#a82235', '#d9384e', '#f0cf65');
   if (ballet) {
-    drawPanettone(19, 203, false);
-    drawBaseGift(36, 200, 11, 13, '#236e42', '#39965c', '#e6394e');
-    drawPanettone(46, 199, true);
+    drawPanettone(19, 201, false);
+    drawBaseGift(34, 200, 11, 13, '#236e42', '#39965c', '#e6394e');
+    drawPanettone(46, 198, true);
   } else {
     drawBaseGift(18, 204, 10, 10, '#235e8c', '#3b82b8', '#f0e6d2');
     drawBaseGift(39, 200, 12, 13, '#236e42', '#39965c', '#e6394e');
