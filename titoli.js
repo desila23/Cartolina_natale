@@ -181,27 +181,16 @@ function copertina(canvas,modo,menu=false,t=0){
   // Il destinatario spunta dalla busta col sigillo.
   c.save();c.translate(0,R(1.7*sin(t*2.2)));
   function volto(id,x){
-    if(id==='lei'){
-      // Stessa posa felice del primo istante dello scarto, a scala doppia.
-      const box=(i,j,w,h,col)=>b(x-1+2*i,117+2*j,2*w,2*h,colori[col]||col);
-      const dot=(i,j,col)=>box(i,j,1,1,col);
-      const stamp=(name,i,j,flip)=>pic(name,x-1+2*i,117+2*j,2,flip);
-      function stroke(i,j,k,l,r,col){
-        const n=Math.max(Math.abs(k-i),Math.abs(l-j),1);
-        for(let q=0;q<=n;q++)box(R(mix(i,k,q/n))-(r>>1),R(mix(j,l,q/n))-(r>>1),r,r,col);
-      }
-      box(-6,12,12,4,'k');box(-5,12,10,4,'f');
-      testa({box,dot,stamp,stroke},t,'lei',0,0,0,12,{dir:-1,mood:'happy'});
-      return;
+    // Stessa posa felice con occhi chiusi sorridenti per entrambi i destinatari, a scala doppia.
+    const box=(i,j,w,h,col)=>b(x-1+2*i,117+2*j,2*w,2*h,colori[col]||col);
+    const dot=(i,j,col)=>box(i,j,1,1,col);
+    const stamp=(name,i,j,flip)=>pic(name,x-1+2*i,117+2*j,2,flip);
+    function stroke(i,j,k,l,r,col){
+      const n=Math.max(Math.abs(k-i),Math.abs(l-j),1);
+      for(let q=0;q<=n;q++)box(R(mix(i,k,q/n))-(r>>1),R(mix(j,l,q/n))-(r>>1),r,r,col);
     }
-    pic(id,x-21,117,2,true);
-    b(x-11,137,22,6,dark);b(x-10,137,20,5,colori.S);
-    b(x-8,142,16,2,colori.s);b(x-10,144,20,4,colori.V);
-    b(x-4,138,8,2,colori.D);b(x-2,139,4,2,'#ee6b77');
-    for(let d of [-1,1])b(x+d*7-2,137,4,2,'#f59690');
-    if((t+.48)%3.8<.14){
-      for(let dx of [-10,2]){b(x+dx,131,6,4,colori.S);b(x+dx,133,6,2,dark)}
-    }
+    box(-6,12,12,4,'k');box(-5,12,10,4,id==='lei'?'f':'v');
+    testa({box,dot,stamp,stroke},t,id,0,0,0,12,{dir:-1,mood:'happy'});
   }
   if(menu){volto('lei',68);volto('lui',112)}else volto(modo,90);
   b(42,147,96,59,dark);b(44,149,92,55,'#ad6848');b(44,149,92,52,'#ffcf89');

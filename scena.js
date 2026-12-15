@@ -1,5 +1,5 @@
 // Parametri in secondi. Il tempo di apertura è indipendente dalla durata dell'attesa.
-const giroFoto = 12, giroSegreto = 10, durataTaglio = 6.8, durataMostra = .93, fineScarto = 4.8;
+const giroFoto = 12, giroSegreto = 10, giroOrso = 9.6, durataTaglio = 6.8, durataMostra = .93, fineScarto = 4.8;
 const stili=['francese','pizzetto','italiana'];
 const scatti = [.88,1.37,2.1,2.51,3.39,3.88,4.2,4.91,5.27,5.61,5.94,6.23];
 const R = Math.round, sin = Math.sin, PI = Math.PI;
@@ -86,20 +86,28 @@ function testa({box,dot,stamp,stroke},time,id,hx,hy,bx,by,o){
       }
     }
   }
-  // Collo sottile e compatto ancorato tra mento e scollo del maglione.
+  // Collo sottile e centrato tra mento e scollo del maglione.
   const mento=girl||blue?cx:R(hx), cima=R(hy)+11;
+  // Per MOSCA i capelli scendono dietro il mento e lungo le spalle senza mai lasciare buchi sullo sfondo.
+  if(girl){
+    for(let j=R(hy)+7;j<=by+1;j++){
+      const hc=R(mix(cx,bx,unit((j-(R(hy)+7))/Math.max(1,by+2-(R(hy)+7)))));
+      box(hc-8,j,17,1,'k');
+      box(hc-7,j,15,1,'D');
+    }
+    for(let a of [-1,1]){
+      stroke(cx+8*a,R(hy)+7,bx+7*a,by+3,4,'k');
+      stroke(cx+8*a,R(hy)+7,bx+7*a,by+3,2,'D');
+    }
+  }
   const altezza=Math.max(1,by+1-cima);
   for(let j=cima;j<=by+1;j++){
     const centro=R(mix(mento,bx,unit((j-cima)/altezza)));
-    box(centro-3,j,6,1,'k');
-    box(centro-2,j,4,1,j===by+1?d:'s');
-    if(j===by&&hy<by-11)box(centro-1,j,2,1,'S');
+    box(centro-2,j,5,1,'k');
+    box(centro-1,j,3,1,j===by+1?d:'s');
+    if(j===by&&hy<by-11)dot(centro,j,'S');
   }
-  box(bx-2,by+2,4,1,d);
-  if(girl)for(let a of [-1,1]){
-    stroke(hx+8*a,hy+7,bx+7*a,by+3,4,'k');
-    stroke(hx+8*a,hy+7,bx+7*a,by+3,2,'D');
-  }
+  box(bx-2,by+2,5,1,d);
   face(id,hx,hy,o);
 }
 
@@ -151,18 +159,22 @@ function cartolina(canvas,modo) {
   const pennello={box,dot,stamp,stroke};
   function actor(id,x,floor,o={}){
     const dir=o.dir??1, lean=Math.max(-2,Math.min(2,R(o.lean||0))), sway=R(o.sway||0);
-    const nod=Math.max(-1,Math.min(2,R(o.nod||0)));
-    const y=R(floor-27+(o.duck||0));
+    const rawNod=R(o.nod||0);
+    // Il molleggio verticale muove insieme busto e testa così restano vivi senza allungare il collo.
+    const lift=Math.min(0,rawNod+1);
+    const nod=Math.min(2,rawNod-lift);
+    const y=R(floor-27+(o.duck||0)+lift);
     const bx=R(x+sway), by=y+11, hx=bx+lean, hy=y-1+nod;
     x=R(x);
     stamp(id+'Sit',x-10,floor-8,id===hero);
     const [l,m,d]=shirt[id];
     const spalla=lean*.45;
-    for(let i=0;i<10+Math.max(0,R(floor-8)-(by+9));i++){
-      const f=Math.min(1,i/9);
+    const rows=10+Math.max(0,R(floor-8)-(by+9));
+    for(let i=0;i<rows;i++){
+      const f=Math.min(1,i/Math.max(9,rows-1));
       let xx=R(mix(bx+spalla*(1-f)*(1-f),x,f)), w=i===0?5:i<4?6:7;
-      box(xx-w-1,by+i,2*w+2,1,'k');box(xx-w,by+i,2*w,1,i>7?d:m);
-      if(i<7)box(xx-w,by+i,2,1,l);
+      box(xx-w-1,by+i,2*w+2,1,'k');box(xx-w,by+i,2*w,1,i>rows-3?d:m);
+      if(i<rows-3)box(xx-w,by+i,2,1,l);
       box(xx+w-2,by+i,2,1,d);
     }
     testa(pennello,time,id,hx,hy,R(bx+spalla),by,{...o,dir});
@@ -208,23 +220,23 @@ function cartolina(canvas,modo) {
     if(u>=3.45){
       if(u<fineScarto)clap=ease(u,3.45,3.85);
       else{
-        const c=(u-fineScarto)%6.45;
-        clap=(1-ease(c,1.25,1.65))+pulse(c,2.7,5.15,.35)+ease(c,6.15,6.45);
+        const c=(u-fineScarto)%giroOrso;
+        clap=(1-ease(c,1.15,1.55))+pulse(c,2.55,5.25,.35)+pulse(c,6.15,8.55,.35)+ease(c,9.25,giroOrso);
       }
     }
     const battitoTu=sin(time*14-.8), battitoLui=sin(time*14+.6);
-    const saltaTu=clap*Math.max(0,battitoTu)*.7, saltaLui=clap*Math.max(0,battitoLui)*.7;
+    const saltaTu=clap*Math.max(0,battitoTu), saltaLui=clap*Math.max(0,battitoLui);
     const kTu=mix(7,2.2+1.8*battitoTu,clap), kLui=mix(6,2.2+1.8*battitoLui,clap);
     room.shadow(postoTu,244,10);room.shadow(postoAmico,244,10);
     const tu=actor('tu',postoTu,244,{dir:1,
-      sway:mano+clap*sin(time*6)*.6,lean:1+mano,duck:-saltaTu,
-      nod:sin(time*3.5)*.6-.5*saltaTu,
+      sway:mano+clap*sin(time*6)*.8,lean:1+mano,duck:-saltaTu,
+      nod:sin(time*3.5)*.9-1.1*saltaTu,
       mood:clap>.2?'happy':(u>2.5&&u<3.5)||(s>4.5&&stop<1&&u<0)?'oh':'open',
       arms:[[-kTu,mix(18,15,clap),-1],null]});
     const p=actor('lui',postoAmico,244,{dir:sguardo>.46?-1:1,
-      sway:1.55*sin(time*2.7)*alza+clap*sin(time*6+1)*.6,
+      sway:1.55*sin(time*2.7)*alza+clap*sin(time*6+1)*.8,
       lean:2*alza-2*sguardo+(u>=0?1:0),duck:-saltaLui,
-      nod:flash?1:sin(time*3.2)*.6-.5*saltaLui,skip:true,
+      nod:flash?1:sin(time*3.2)*.85-1.1*saltaLui,skip:true,
       mood:clap>.2||sguardo>.7?'happy':u>2.5&&u<3.5?'oh':flash?'wink':'open'});
     const cx=p.x+8*alza,cy=p.y+16-9*alza+(flash?1:0)+4*riponi;
     for(let d of [-1,1]){
@@ -359,7 +371,7 @@ function cartolina(canvas,modo) {
     seduti(s);
     room.shadow(X,Y,11);
     const peek=pulse(s,2.57,6.89,.43);
-    const p=actor('lui',X,Y,{dir:-1,sway:-1.2*peek,lean:-1.2*peek,nod:sin(3*time)*.55-.5*peek,
+    const p=actor('lui',X,Y,{dir:-1,sway:-1.3*peek,lean:-1.4*peek,nod:sin(3*time)*.9+.4-peek*1.8,
       mood:peek>.6?'oh':s>6.92&&s<8.58?'happy':'open',arms:[[-7,18],[7,18]]});
     if(s>4.33&&s<5.12)segni(p.hx+8,p.hy,1);
     pacco(regalo,fondo,-1);
@@ -478,19 +490,50 @@ function cartolina(canvas,modo) {
     }
   }
   function abbracci(u){
-    const t=u-fineScarto, s=t%6.45;
-    const show=pulse(s,2.63,5.86,.72), hug=(1-show)*ease(t,0,.52);
+    const t=u-fineScarto, s=t%giroOrso;
+    const baci=pulse(s,2.55,5.95,.42);
+    const show=pulse(s,5.75,9.05,.68);
+    const hug=unit(1-baci-show)*ease(t,0,.52);
     const sway=sin(4.09*t)*hug*2.7;
     const stretto=hug*(.86+.14*sin(6.5*t));
+    // Raffica di 7 baci sull'orsetto: MOSCA tiene l'orsetto di lato vicino al viso e lo riempie di baci con pioggia di cuori.
+    const spots=[-1,1,0,-1,1,0,-1];
+    let smack=0, spot=0;
+    if(s>=2.85&&s<5.65){
+      const kIdx=Math.min(spots.length-1,Math.floor((s-2.85)/.4));
+      const kp=((s-2.85)%.4)/.4;
+      smack=sin(PI*unit(kp/.65))*baci;
+      spot=spots[kIdx];
+    }
     room.shadow(X,Y,11);
-    let h=actor('lei',X,Y,{dir:-1,skip:true,lean:sway*.57-1*show,sway,
-      nod:stretto*1.6-show, mood:show>.52?'tears':'hug',cry:true});
-    const px=h.x+sway*.42-5*show, py=h.y+19-stretto+6*show+show*.6*sin(5*t);
-    tieni(h,px,py,1+.75*show,stretto);
-    if(show<.35){
+    let h=actor('lei',X,Y,{dir:-1,skip:true,
+      lean:sway*.57-1*show-2*smack,
+      sway:sway+1.8*baci-1.2*smack,
+      nod:stretto*1.6-show+(.9+spot*.7)*smack-.5*baci*(1-smack),
+      bacio:baci>.32,
+      mood:show>.52?'tears':baci>.32?'happy':'hug',cry:true});
+    const px=h.x+sway*.42-5*show-9.5*baci+1.8*smack;
+    const py=h.y+19-stretto+6*show+show*.6*sin(5*t)-1.0*baci+spot*1.2*baci;
+    tieni(h,px,py,1+.75*show+.08*baci,stretto);
+    if(hug>.35){
       love(h.hx-8,h.hy,t*.71,-1);
       love(h.hx+10,h.hy+1,t*.71+.31);
-    }else{
+    }
+    // Pioggia di cuori e stelline dal punto di ogni singolo bacio dato all'orsetto.
+    for(let k=0;k<spots.length;k++){
+      const age=s-(2.85+k*.4);
+      if(age<0||age>1.35)continue;
+      const dirK=k%2?1:-1;
+      const kx=px+4, ky=py-4+spots[k]*2;
+      const hx=kx+dirK*(2.5+(k%3)*3.5)*age+sin(age*9+k)*1.5;
+      const hy=ky-3-age*17-3.5*sin(PI*unit(age/.45));
+      stamp(k%3===1?'cuoricino':'cuore',hx-3,hy-3);
+      if(age<.24){
+        stamp('cuoricino',kx-2,ky-3);
+        sparkle(kx+dirK*3,ky-4,age*4);
+      }
+    }
+    if(show>.35){
       sparkle(px-15,py-6,t*1.25);
       sparkle(px+16,py-4,t*1.25+.41);
       sparkle(px+13,py+11,t+.63);
@@ -546,7 +589,7 @@ function cartolina(canvas,modo) {
       const clap=r*ease(t,3.98+((i%2===0)===(d===1)?0:.27),4.59);
       const a=7-(3.5+2*battito)*clap;
       room.shadow(x,244,10);
-      const h=actor(id,x,244,{dir:1,lean:ride?d:1,nod:.4*sin(5*time+d)-.5*salta,
+      const h=actor(id,x,244,{dir:1,lean:ride?d:1,nod:.6*sin(5*time+d)-1.6*salta,
         duck:-salta,sway:r*sin(6*time+d),mood:ride?'happy':t>2&&t<3.96?'oh':'open',
         arms:[[-a,18-3*clap,-1],[a,18-3*clap,1]]});
       if(ride&&battito>.22)segni(h.hx+d*8,h.hy-1,d);

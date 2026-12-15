@@ -14,8 +14,8 @@ const forme = {
     "k~SSSSSS~^~SSSSSS~Ak.",
     "k:SSSSSS~S~SSSSSS:Ak.",
     "k~SSSSSS~S~SSSSSS~Dk.",
-    "ka~SSSS~SSS~SSSS~Dk..",
-    "kaD^~~~SSSSS~~~^Dk..."
+    "ka~~~~~~SSS~~~~~~Dk..",
+    "kaDDSSSSSSSSSSSDDk..."
   ],
   "leiSit": [
     "...kkk0I0000I09kkk...",
@@ -181,6 +181,7 @@ Object.assign(forme,{
     '.kkkkkkkkk.'
   ],
   cuore:['.kk.kk.','kWikRRk','kiRRRXk','.kRRXk.','..kXk..','...k...'],
+  cuoricino:['.i.i.','iWiiR','iRRRi','.iRi.','..i..'],
   nodo:['..kkk.....kkk..','.kWYYk...kYY7k.','kY7kkYkkkYkk77k','kYk..kWYYk..k7k','.k777kYY7k777k.','..kkk7kkk7kkk..','...kYk...k7k...'],
   lid:['.kkkkkkkkkkkkkkkkkkk.','kWWRRRRR6YY7RRRRRRRXk','kRRRRRRRYYY7RRRRRXXXk','kXXXXXXXYY77XXXXXXXXk','.kkkkkkkkkkkkkkkkkkk.'],
   hand:['.kkk.','kSSSk','kSSsk','.kkk.'],
