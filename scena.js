@@ -30,16 +30,22 @@ function testa({box,dot,stamp,stroke},time,id,hx,hy,bx,by,o){
     box(jx-3,y+13,7,1,'k');
     const mood=o.mood||'open';
     for(let d of [-1,1]){
-      const ex=cx+(girl||blue?4:3)*d;
-      box(ex-1,ey,3,2,'S');
+      const ex=cx+(girl?4:blue?3.5:3)*d;
+      const exR=R(ex);
+      box(exR-1,ey,3,2,'S');
       if(mood==='happy'||mood==='tears'||(mood==='wink'&&d>0)){
-        dot(ex,ey,'k');dot(ex-1,ey+1,'k');dot(ex+1,ey+1,'k');
+        if(!girl&&!blue){
+          // Negli occhiali compatti di JJ la palpebra chiusa netta resta sempre leggibilissima.
+          box(exR-1,ey+1,3,1,'k');
+        }else{
+          dot(exR,ey,'k');dot(exR-1,ey+1,'k');dot(exR+1,ey+1,'k');
+        }
       }else if(mood==='proud'||mood==='hug'||(time*10+(girl?1:blue?17:9))%32<1.3){
-        box(ex-1,ey+1,3,1,'k');
+        box(exR-1,ey+1,3,1,'k');
       }else{
-        let r=ex+(o.dir||0);box(r,ey,1,2,'k');dot(ex,ey,'W');
+        let r=exR+(o.dir||0);box(r,ey,1,2,'k');dot(exR,ey,'W');
       }
-      if(mood!=='open')box(blue?ex-1:cx+4*d-1,ey+2,2,1,'i');
+      if(mood!=='open')box(blue?exR-1:cx+4*d-1,ey+2,2,1,'i');
       if(o.cry){
         let drip=((time*1.6+(d>0?.5:0))%1);
         box(cx+d*4,ey+2,2,3,'8');dot(cx+d*4,ey+2,'W');
