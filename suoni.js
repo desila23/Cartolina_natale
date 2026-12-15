@@ -75,13 +75,19 @@ function cues(modo,da,a,open,play){
     const period=lei?giroOrso:durataTaglio;
     const start=open+fineScarto+(lei?0:durataMostra);
     const current=Math.max(0,Math.floor((da-start)/period));
-    for(let i=start+current*period;i<=a;i+=period){
+    for(let n=current;start+n*period<=a;n++){
+      const i=start+n*period;
       if(lei){
-        for(let k=0;k<7;k++)at(i+2.85+k*.4,'bacio');
+        for(let k=0;k<5;k++)at(i+2.95+k*.62,'bacio');
         at(i+6.15,'stelle');
       }else{
         at(i+2.25,'ronzio');at(i+3.09,'ronzio');
         at(i+4.27,'stelle');
+        if(n%3===2){
+          at(i+4.62,'pop');
+          at(i+6.32,'pop');
+          at(i+6.68,'stelle');
+        }
       }
     }
   }
