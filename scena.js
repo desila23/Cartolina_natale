@@ -9,7 +9,7 @@ const pulse=(t,a,b,d=.28)=>ease(t,a,a+d)-ease(t,b-d,b);
 const mix=(x,y,u)=>x+(y-x)*u;
 // Copertina e stanza usano gli stessi capelli, occhiali ed espressioni.
 function testa({box,dot,stamp,stroke},time,id,hx,hy,bx,by,o){
-  const dir=o.dir, d={lei:'{',tu:'r',lui:'/'}[id];
+  const dir=o.dir, d={lei:'{',tu:'/',lui:'/'}[id];
   const girl=id==='lei', blue=id==='tu', flip=girl?dir>0:dir<0;
   const cx=R(hx)+(flip?-1:1)*(girl?-1:blue?0:1);
   function face(id,x,y,o){
@@ -152,7 +152,7 @@ function cartolina(canvas,modo) {
     let n=Math.max(Math.abs(R(a)-R(x)),Math.abs(R(b)-R(y)),1);
     for(let i=0;i<=n;i++)box(mix(x,a,i/n)-(size>>1),mix(y,b,i/n)-(size>>1),size,size,c);
   }
-  const shirt={lei:'W){',lui:'_-/',tu:'Ttr'};
+  const shirt={lei:'W){',lui:'_-/',tu:'_-/'};
   function arm(id,x,y,tx,ty,bend=0,hand=true) {
     let [l,m,d]=shirt[id], ex=(x+tx)/2+bend,ey=(y+ty)/2+(bend?2:1);
     for(let [size,c] of [[5,'k'],[3,d],[2,m]]){
@@ -182,14 +182,15 @@ function cartolina(canvas,modo) {
       if(i<rows-3)box(xx-w,by+i,2,1,l);
       box(xx+w-2,by+i,2,1,d);
     }
-    // Stampa Gengar viola sulla maglietta nera di JJ e Baby Yoda sul maglione bianco di MOSCA.
+    // Stampe sulle maglie: Gengar su JJ, Baby Yoda verde su MOSCA, logo Batman su TU.
+    const gx=R(bx+spalla*.35);
     if(id==='lui'){
-      const gx=R(bx+spalla*.35);
       if(o.back)stamp('gengarBack',gx-6,by+1);
       else stamp('gengarFront',gx-4,by+2);
     }else if(id==='lei'){
-      const gx=R(bx+spalla*.35);
       stamp('babyYoda',gx-5,by+2);
+    }else if(id==='tu'){
+      stamp('batmanLogo',gx-5,by+2);
     }
     testa(pennello,time,id,hx,hy,R(bx+spalla),by,{...o,dir});
     const arms=o.arms||[[-8,18],[8,18]];
