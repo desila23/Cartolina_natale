@@ -20,7 +20,7 @@ function testa({box,dot,stamp,stroke},time,id,hx,hy,bx,by,o){
     }
     // La visiera sale di un pixel. Occhi e mento conservano gli ancoraggi delle pose.
     stamp(id,x-10,y-(blue?1:0),flip);
-    const ey=y+(blue?7:6);
+    const ey=y+(girl?6:7);
     const jx=cx;
     // Mento arrotondato e chiuso dal profilo scuro, così il volto resta intero in ogni posa.
     box(jx-5,y+11,11,1,'k');box(jx-4,y+11,9,1,'S');
@@ -654,7 +654,7 @@ function cartolina(canvas,modo) {
       nod:back?.5*sin(time*4):ammicca?-1+.3*sin(time*5):-posa*2+usa+tic*.58+mani*gesto.cenno,
       sway:back?.7*sin(time*4):ammicca?-1:(-gira+posa*sin(time*4)*.68),
       mood:stupore?'oh':usa>.5||mani>.8?'hug':ammicca?(abbassa>.28?'wink':'happy'):posa>.4?(i===2?'happy':'wink'):'open'});
-    const cx=h.hx-1,cy=h.hy+10;
+    const cx=h.hx-1,cy=h.hy+11;
     const side=taglio<.5?-1:1;
     const pass=ease(taglio,0,.435)-ease(taglio,.435,.56)+ease(taglio,.56,1);
     const shift=ease(taglio,.435,.56);
@@ -676,15 +676,15 @@ function cartolina(canvas,modo) {
     if(!back)barba(cx,cy,stile,tira,taglio,stili[(i+2)%3],esordio);
     if(i===2&&!back&&posa>.15){
       const occhiali=pulse(t,4.08,7.78,.24);
-      const yy=h.hy+5-R((1-occhiali)*6)+R(abbassa*2);
-      if(occhiali>.5)box(cx-7,h.hy+9,15,1,'S');
+      const yy=h.hy+6-R((1-occhiali)*6)+R(abbassa*2);
+      if(occhiali>.5)box(cx-7,h.hy+10,15,1,'S');
       if(abbassa>.35){
         // Sguardo ammiccante sopra la montatura abbassata: occhi che guardano verso MOSCA e TU con strizzata d'occhio.
-        box(cx-7,h.hy+5,15,2,'S');
+        box(cx-7,h.hy+6,15,2,'S');
         // Occhio sinistro (verso MOSCA e TU): aperto che guarda a sinistra.
-        box(cx-5,h.hy+5,2,2,'k');dot(cx-4,h.hy+5,'W');
+        box(cx-5,h.hy+6,2,2,'k');dot(cx-4,h.hy+6,'W');
         // Occhio destro: strizzata d'occhio ammiccante!
-        dot(cx+4,h.hy+5,'k');dot(cx+3,h.hy+6,'k');dot(cx+5,h.hy+6,'k');
+        dot(cx+4,h.hy+6,'k');dot(cx+3,h.hy+7,'k');dot(cx+5,h.hy+7,'k');
       }
       if(occhiali>.03)stamp('occhialiFoto',cx-8,yy);
       if(abbassa>.35&&t>6.72&&t<7.5)sparkle(cx-7,yy+1,t*2.8);

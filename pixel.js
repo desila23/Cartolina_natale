@@ -36,12 +36,12 @@ const forme = {
     "..kLLllllLLlllLLllk..",
     ".kLllLLllllLLlllLllk.",
     ".kLllLssLLlssLllLllk.",
-    ".kLk9999999s9999999k.",
-    ".kLk9WSSSS999WSSSS9k.",
-    ".kLk9SSSSS9S9SSSSS9k.",
-    "..kl9SSSSS9S9SSSSS9k.",
-    "...k9999999S9999999k.",
-    "...kkSSSSSSSSSSSSSk.."
+    "..kLkssssssssssssk...",
+    "..kLk999999s999999k..",
+    "..kLk9WSSS999WSSS9k..",
+    "..klk9SSSS9S9SSSS9k..",
+    "...kS9SSSS9S9SSSS9k..",
+    "...kk999999S999999k.."
   ],
   "luiBack": [
     "......kkk..kkkk......",
