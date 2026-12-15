@@ -419,7 +419,7 @@ function quadro(c){
     drawPixelText(c,'WANTED',20,61,ink);
     rect(c,18,68,28,21,ink);rect(c,19,69,26,19,'#ffdc90');
     rect(c,25,83,14,5,'#82503e');rect(c,28,82,8,4,papier);
-    drawBitmap(c,22,70,forme.lui,{k:'#321e1c',L:'#855038',l:'#4e2c29',S:'#ffe09e',s:'#cd9055','9':'#4b231d',W:'#fff2ca'});
+    drawBitmap(c,22,70,forme.lui,{k:'#321e1c',L:'#855038',l:'#4e2c29',S:'#ffe09e',s:'#cd9055','9':'#4b231d','<':'#4b231d',W:'#fff2ca'});
     rect(c,28,80,10,3,'#ffda8c');rect(c,30,81,5,1,ink);
     drawPixelText(c,'JJ',28,91,ink);
     rect(c,19,93,7,1,ink);rect(c,37,93,7,1,ink);

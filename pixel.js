@@ -3,8 +3,8 @@ Object.assign(colori,{'+':'#d9f021','@':'#eed27b','%':'#fff0a1','&':'#c39244','?
 // Montatura marrone scuro. Il riflesso si ferma sopra le pupille.
 // Due lenti da 8 x 8, con ponte alto e angoli smussati.
 Object.assign(colori,{'~':'#46211b','^':'#351817',':':'#935946','=':'#e1d4d7'});
-// Maglietta nera Gengar (tono base, luce, ombra e viola neon della stampa).
-Object.assign(colori,{'_':'#363447','-':'#1f1e2b','/':'#12111a','*':'#be84ff','$':'#8645de'});
+// Maglietta nera Gengar (tono base, luce, ombra e viola neon della stampa) e montatura slim di JJ.
+Object.assign(colori,{'_':'#363447','-':'#1f1e2b','/':'#12111a','*':'#be84ff','$':'#8645de','<':'#524c61'});
 const forme = {
   "lei": [
     ".....kkkkkkkkkk......",
@@ -37,10 +37,10 @@ const forme = {
     ".kLllLLllllLLlllLllk.",
     ".kLllLssLLlssLllLllk.",
     "..kLkssssssssssssk...",
-    "..kLkSkkkkkSkkkkkk...",
-    "..kLkS9SkS999SkS9k...",
-    "..klkS9SkS9S9SkS9k...",
-    "...kSS99999S99999k...",
+    "..kLkS<<<<<S<<<<<k...",
+    "..kLkS<SkS<<<SkS<k...",
+    "..klkS<SkS<S<SkS<k...",
+    "...kSS<<<<<S<<<<<k...",
     "...kkSSSSSssSSSSk...."
   ],
   "luiBack": [
@@ -74,13 +74,13 @@ const forme = {
     "..kUUUUuCCuuuk.......",
     "..kUUuuuuuuuudkkk....",
     ".kUudddddddduuuuuudk.",
-    ".kJJJLLLsssssLLLkkk..",
-    ".khhLSSSLSSSLSSSLk...",
-    ".kJLWSSSSLSLWSSSSLk..",
-    ".khLSSSSSLLLSSSSSLk..",
-    ".ksLSSSSSLSLSSSSSLk..",
-    "..kSLSSSLSSSLSSSLSk..",
-    "...kSLLLSSSSSLLLSk...",
+    ".kJJJssssssssssskkk..",
+    ".khhSgLLgsSsgLLgsk...",
+    ".kJSLWSSSL<LWSSSLk...",
+    ".khSLSSSSLSLSSSSLk...",
+    ".ksSLSSSSLSLSSSSLk...",
+    "..kSSgLLgSSSgLLgSk...",
+    "...kSSSSSSSSSSSSk....",
     "....kkssssssssskk...."
   ],
   "tuSit": [
