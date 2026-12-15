@@ -879,10 +879,10 @@ function drawStaticTvAndCabinet(c) {
   rect(c, 80, 197, 20, 1, '#522c1c');
   rect(c, 80, 198, 20, 1, OUTLINE);
 
-  // Cornice orologio digitale verde (15x5 px in x=82..96, y=190..194)
-  rect(c, 82, 189, 15, 1, '#2a2f3a');
-  rect(c, 82, 195, 15, 1, '#2a2f3a');
-  rect(c, 82, 190, 15, 5, '#06120b');
+  // Cornice orologio digitale verde (17x5 px in x=81..97, y=190..194)
+  rect(c, 81, 189, 17, 1, '#2a2f3a');
+  rect(c, 81, 195, 17, 1, '#2a2f3a');
+  rect(c, 81, 190, 17, 5, '#06120b');
 
   // Mini console / VCR nello scomparto inferiore (x = 82..97, y = 199..204)
   rect(c, 82, 199, 16, 6, '#262a33');
@@ -1597,20 +1597,34 @@ function drawTvBarbiePrincesses(t, sx, sy, sw, sh) {
   px(ctx, sx + 13 - sp1, sy + 3, '#ff9ce0');
 }
 
+const CLOCK_DIGITS = {
+  '0': ['111','1.1','1.1','1.1','111'],
+  '1': ['..1','..1','..1','..1','..1'],
+  '2': ['111','..1','111','1..','111'],
+  '3': ['111','..1','111','..1','111'],
+  '4': ['1.1','1.1','111','..1','..1'],
+  '5': ['111','1..','111','..1','111'],
+  '6': ['111','1..','111','1.1','111'],
+  '7': ['111','..1','..1','..1','..1'],
+  '8': ['111','1.1','111','1.1','111'],
+  '9': ['111','1.1','111','..1','111']
+};
+
 function drawAnimatedTvAndClock(t) {
-  // Orologio digitale verde 12:00 (15x5 px in x=82..96, y=190..194)
-  const colonOn = Math.floor(t * 2) % 2 === 0;
-  const clockRows = [
-    '1.111...111.111',
-    '1...1.o.1.1.1.1',
-    '1.111...1.1.1.1',
-    '1.1...o.1.1.1.1',
-    '1.111...111.111'
-  ];
-  drawBitmap(ctx, 82, 190, clockRows, {
-    '1': '#3eff74',
-    'o': colonOn ? '#3eff74' : '#0a2914'
-  });
+  // Orologio digitale verde sincronizzato con l'ora del dispositivo (17x5 px in x=81..97, y=190..194)
+  const now = new Date();
+  const hh = String(now.getHours()).padStart(2, '0');
+  const mm = String(now.getMinutes()).padStart(2, '0');
+  const colonOn = now.getMilliseconds() < 500;
+  rect(ctx, 81, 190, 17, 5, '#06120b');
+  const xs = [81, 85, 91, 95];
+  const chars = [hh[0], hh[1], mm[0], mm[1]];
+  for (let i = 0; i < 4; i++) {
+    drawBitmap(ctx, xs[i], 190, CLOCK_DIGITS[chars[i]], { '1': '#3eff74' });
+  }
+  const colCol = colonOn ? '#3eff74' : '#0a2914';
+  px(ctx, 89, 191, colCol);
+  px(ctx, 89, 193, colCol);
 
   // 3 micro-LED console sotto la TV
   const led1 = Math.floor(t * 1.5) % 4 !== 0 ? '#3eff74' : '#13401f';

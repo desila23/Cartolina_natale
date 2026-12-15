@@ -21,15 +21,16 @@ function testa({box,dot,stamp,stroke},time,id,hx,hy,bx,by,o){
     // La visiera sale di un pixel. Occhi e mento conservano gli ancoraggi delle pose.
     stamp(id,x-10,y-(blue?1:0),flip);
     const ey=y+(girl?6:7);
-    const jx=cx;
+    const jx=girl||blue?cx:x;
     // Mento arrotondato e chiuso dal profilo scuro, così il volto resta intero in ogni posa.
+    if(!girl&&!blue)box(jx-5,y+10,11,1,'S');
     box(jx-5,y+11,11,1,'k');box(jx-4,y+11,9,1,'S');
     box(jx-4,y+12,9,1,'k');box(jx-3,y+12,7,1,'S');
     dot(jx-3,y+12,'s');dot(jx+3,y+12,'s');
     box(jx-3,y+13,7,1,'k');
     const mood=o.mood||'open';
     for(let d of [-1,1]){
-      const ex=cx+4*d;
+      const ex=cx+(girl||blue?4:3)*d;
       box(ex-1,ey,3,2,'S');
       if(mood==='happy'||mood==='tears'||(mood==='wink'&&d>0)){
         dot(ex,ey,'k');dot(ex-1,ey+1,'k');dot(ex+1,ey+1,'k');
@@ -38,14 +39,14 @@ function testa({box,dot,stamp,stroke},time,id,hx,hy,bx,by,o){
       }else{
         let r=ex+(o.dir||0);box(r,ey,1,2,'k');dot(ex,ey,'W');
       }
-      if(mood!=='open')box(ex-1,ey+2,2,1,'i');
+      if(mood!=='open')box(blue?ex-1:cx+4*d-1,ey+2,2,1,'i');
       if(o.cry){
         let drip=((time*1.6+(d>0?.5:0))%1);
         box(cx+d*4,ey+2,2,3,'8');dot(cx+d*4,ey+2,'W');
         if(drip<.78)box(cx+R(d*(4+drip*2)),ey+4+5*drip,1,2,'8');
       }
     }
-    const my=ey+4;
+    const my=ey+(girl||blue?4:3);
     if(o.bacio){
       box(cx-3,my,3,1,'X');box(cx-2,my+1,2,1,'R');
     }else if(o.ammicca){
@@ -85,7 +86,7 @@ function testa({box,dot,stamp,stroke},time,id,hx,hy,bx,by,o){
     }
   }
   // Collo sottile e centrato tra mento e scollo del maglione.
-  const mento=o.back?R(hx):cx, cima=R(hy)+11;
+  const mento=o.back?R(hx):girl||blue?cx:R(hx), cima=R(hy)+11;
   // Per MOSCA i capelli scendono dietro il mento e lungo le spalle senza mai lasciare buchi sullo sfondo.
   if(girl){
     for(let j=R(hy)+7;j<=by+1;j++){
@@ -654,7 +655,7 @@ function cartolina(canvas,modo) {
       nod:back?.5*sin(time*4):ammicca?-1+.3*sin(time*5):-posa*2+usa+tic*.58+mani*gesto.cenno,
       sway:back?.7*sin(time*4):ammicca?-1:(-gira+posa*sin(time*4)*.68),
       mood:stupore?'oh':usa>.5||mani>.8?'hug':ammicca?(abbassa>.28?'wink':'happy'):posa>.4?(i===2?'happy':'wink'):'open'});
-    const cx=h.hx-1,cy=h.hy+11;
+    const cx=h.hx-1,cy=h.hy+10;
     const side=taglio<.5?-1:1;
     const pass=ease(taglio,0,.435)-ease(taglio,.435,.56)+ease(taglio,.56,1);
     const shift=ease(taglio,.435,.56);
@@ -677,14 +678,14 @@ function cartolina(canvas,modo) {
     if(i===2&&!back&&posa>.15){
       const occhiali=pulse(t,4.08,7.78,.24);
       const yy=h.hy+6-R((1-occhiali)*6)+R(abbassa*2);
-      if(occhiali>.5)box(cx-7,h.hy+10,15,1,'S');
+      if(occhiali>.5)box(cx-7,h.hy+9,15,1,'S');
       if(abbassa>.35){
         // Sguardo ammiccante sopra la montatura abbassata: occhi che guardano verso MOSCA e TU con strizzata d'occhio.
-        box(cx-7,h.hy+6,15,2,'S');
+        box(cx-6,h.hy+6,13,2,'S');
         // Occhio sinistro (verso MOSCA e TU): aperto che guarda a sinistra.
-        box(cx-5,h.hy+6,2,2,'k');dot(cx-4,h.hy+6,'W');
+        box(cx-4,h.hy+6,2,2,'k');dot(cx-3,h.hy+6,'W');
         // Occhio destro: strizzata d'occhio ammiccante!
-        dot(cx+4,h.hy+6,'k');dot(cx+3,h.hy+7,'k');dot(cx+5,h.hy+7,'k');
+        dot(cx+3,h.hy+6,'k');dot(cx+2,h.hy+7,'k');dot(cx+4,h.hy+7,'k');
       }
       if(occhiali>.03)stamp('occhialiFoto',cx-8,yy);
       if(abbassa>.35&&t>6.72&&t<7.5)sparkle(cx-7,yy+1,t*2.8);
