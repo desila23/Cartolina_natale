@@ -37,11 +37,11 @@ const forme = {
     ".kLllLLllllLLlllLllk.",
     ".kLllLssLLlssLllLllk.",
     "..kLkssssssssssssk...",
-    "..kLk999999s999999k..",
-    "..kLk9WSSS999WSSS9k..",
-    "..klk9SSSS9S9SSSS9k..",
-    "...kS9SSSS9S9SSSS9k..",
-    "...kk999999S999999k.."
+    "..kLkSkkkkkSkkkkkk...",
+    "..kLkS9SkS999SkS9k...",
+    "..klkS9SkS9S9SkS9k...",
+    "...kSS99999S99999k...",
+    "...kkSSSSSssSSSSk...."
   ],
   "luiBack": [
     "......kkk..kkkk......",
@@ -49,8 +49,8 @@ const forme = {
     "..kLLllllLLlllLLllk..",
     ".kLllLLllllLLlllLllk.",
     ".kLllLLllLLllLLlLllk.",
-    ".kLLlLLllllLLllLLllk.",
-    ".kLllLllLLllLLllLllk.",
+    "..kLlLLllllLLllLLlk..",
+    "..kLllLllLLllLLlllk..",
     "..kLllLLllLLllLLllk..",
     "..kllLLllllLLllLLlk..",
     "...kkllLllLLllLllk...",
