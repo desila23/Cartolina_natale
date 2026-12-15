@@ -3,8 +3,8 @@ Object.assign(colori,{'+':'#d9f021','@':'#eed27b','%':'#fff0a1','&':'#c39244','?
 // Montatura marrone scuro. Il riflesso si ferma sopra le pupille.
 // Due lenti da 8 x 8, con ponte alto e angoli smussati.
 Object.assign(colori,{'~':'#46211b','^':'#351817',':':'#935946','=':'#e1d4d7'});
-// Maglietta nera Gengar, montatura nera di JJ, pantaloni grigio lavato, giacca rosa pizzo e top dinosauri di MOSCA.
-Object.assign(colori,{'_':'#363447','-':'#1f1e2b','/':'#12111a','*':'#be84ff','$':'#8645de','<':'#1c1a22','>':'#686a73','[':'#4d4f57',']':'#32333b','{':'#ffe6ee','}':'#f0a6b8','(':'#c46c84',')':'#f0e6f5'});
+// Maglietta nera Gengar, montatura nera di JJ, pantaloni grigio lavato e top lilla-bianco con dinosauri di MOSCA.
+Object.assign(colori,{'_':'#363447','-':'#1f1e2b','/':'#12111a','*':'#be84ff','$':'#8645de','<':'#1c1a22','>':'#686a73','[':'#4d4f57',']':'#32333b','{':'#ded1e6','}':'#f0e6f5','(':'#b8a5c4',')':'#f8f3fa'});
 const forme = {
   "lei": [
     ".....kkkkkkkkkk......",
@@ -189,17 +189,30 @@ Object.assign(forme,{
     '.....lLlllLl.....',
     '......klllk......'
   ],
-  // Top lilla-bianco con dinosauri verdi e giacchetta rosa di pizzo aperta per MOSCA.
+  // Solo top bianco-lilla a spalline con dinosauri verdi per MOSCA.
   moscaTop:[
-    '..{}(SSS)({..',
-    '.{}(.))).}({.',
-    '.}){)Ff)).F}(',
-    '.{}(.)F)Ff)}(',
-    '.}){))f))F)}(',
-    '.{}(.)))))}({',
-    '.}){))Ff))}(}',
-    '.{}(.FFf))}({',
-    '.(({())))))((',
+    '..S)SSSSS)S..',
+    '.S)))S)S)))S.',
+    '.))Ff)))Ff)).',
+    '.}))F)))F)){.',
+    '.)))f)}Ff))).',
+    '.{))))F))))(.',
+    '.))Ff)))Ff)).',
+    '.{))F)))F))(.',
+    '.((({{{{{{(((',
+  ],
+  // Smartphone tenuto in verticale da JJ per fare foto a MOSCA.
+  telefono:[
+    '.kkkkk.',
+    'k80PP0k',
+    'kW0k8Pk',
+    'k80kWPk',
+    'k80PP0k',
+    'k80PP0k',
+    'k80P90k',
+    'k80P90k',
+    'kU0990k',
+    '.kkkkk.'
   ],
   // Stampa Gengar viola sul petto (Foto 2) e grande sulla schiena (Foto 3).
   gengarFront:[

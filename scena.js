@@ -9,7 +9,7 @@ const pulse=(t,a,b,d=.28)=>ease(t,a,a+d)-ease(t,b-d,b);
 const mix=(x,y,u)=>x+(y-x)*u;
 // Copertina e stanza usano gli stessi capelli, occhiali ed espressioni.
 function testa({box,dot,stamp,stroke},time,id,hx,hy,bx,by,o){
-  const dir=o.dir, d={lei:'(',tu:'r',lui:'/'}[id];
+  const dir=o.dir, d={lei:'s',tu:'r',lui:'/'}[id];
   const girl=id==='lei', blue=id==='tu', flip=girl?dir>0:dir<0;
   const cx=R(hx)+(flip?-1:1)*(girl?-1:blue?0:1);
   function face(id,x,y,o){
@@ -152,7 +152,7 @@ function cartolina(canvas,modo) {
     let n=Math.max(Math.abs(R(a)-R(x)),Math.abs(R(b)-R(y)),1);
     for(let i=0;i<=n;i++)box(mix(x,a,i/n)-(size>>1),mix(y,b,i/n)-(size>>1),size,size,c);
   }
-  const shirt={lei:'{}(',lui:'_-/',tu:'Ttr'};
+  const shirt={lei:'SSs',lui:'_-/',tu:'Ttr'};
   function arm(id,x,y,tx,ty,bend=0,hand=true) {
     let [l,m,d]=shirt[id], ex=(x+tx)/2+bend,ey=(y+ty)/2+(bend?2:1);
     for(let [size,c] of [[5,'k'],[3,d],[2,m]]){
@@ -182,13 +182,15 @@ function cartolina(canvas,modo) {
       if(i<rows-3)box(xx-w,by+i,2,1,l);
       box(xx+w-2,by+i,2,1,d);
     }
-    // Stampa Gengar viola sulla maglietta nera di JJ e top dinosauri + giacca rosa pizzo aperta per MOSCA.
+    // Stampa Gengar viola sulla maglietta nera di JJ e top con dinosauri (senza giacca) per MOSCA.
     if(id==='lui'){
       const gx=R(bx+spalla*.35);
       if(o.back)stamp('gengarBack',gx-6,by+1);
       else stamp('gengarFront',gx-4,by+2);
     }else if(id==='lei'){
       const gx=R(bx+spalla*.35);
+      // Spalle scoperte color pelle + top a spalline con dinosaurini verdi.
+      box(gx-5,by,11,1,'S');
       stamp('moscaTop',gx-6,by);
     }
     testa(pennello,time,id,hx,hy,R(bx+spalla),by,{...o,dir});
@@ -252,17 +254,17 @@ function cartolina(canvas,modo) {
       lean:2*alza-2*sguardo+(u>=0?1:0),duck:-saltaLui,
       nod:flash?1:sin(time*3.2)*.85-1.1*saltaLui,skip:true,
       mood:clap>.2||sguardo>.7?'happy':u>2.5&&u<3.5?'oh':flash?'wink':'open'});
-    const cx=p.x+8*alza,cy=p.y+16-9*alza+(flash?1:0)+4*riponi;
+    const cx=p.x+8*alza,cy=p.y+15-9*alza+(flash?1:0)+4*riponi;
     for(let d of [-1,1]){
-      arm('lui',p.x+5*d,p.y+13,mix(cx+4*d,p.x+d*kLui,riponi),mix(cy+3,p.y+mix(19,15,clap),riponi),d);
+      arm('lui',p.x+5*d,p.y+13,mix(cx+2.5*d,p.x+d*kLui,riponi),mix(cy+2.5+(d<0?1:0),p.y+mix(19,15,clap),riponi),d);
     }
     if(riponi<1){
       ctx.save();ctx.globalAlpha=1-riponi;
-      stamp('macchina',cx-5,cy-4);ctx.restore();
+      stamp('telefono',cx-3,cy-5);ctx.restore();
       if(flash){
-        stamp('spark',cx+2,cy-6);
-        for(let d of [-1,1])stroke(cx+7,cy+3*d,cx+11,cy+6*d,1,'6');
-        box(cx+9,cy,4,1,'W');
+        stamp('spark',cx+3,cy-6);
+        for(let d of [-1,1])stroke(cx+5,cy-2+3*d,cx+10,cy-2+6*d,1,'6');
+        box(cx+6,cy-2,5,1,'W');
       }
     }
     const destX=mix(tu.x+kTu,p.x-7,mano),destY=mix(tu.y+mix(18,15,clap),p.y+12,mano)-3*sin(PI*mano);
@@ -309,11 +311,11 @@ function cartolina(canvas,modo) {
       mood:attiva?['proud','wink','happy','wink'][posa]:t>6.5&&t<8.5?'happy':'open'});
     for(const d of [-1,1]){
       const j=d<0?0:4, ex=h.x+a[j],ey=h.y+a[j+1],wx=h.x+a[j+2],wy=h.y+a[j+3];
-      for(const [w,c] of [[5,'k'],[3,'('],[2,'}']]){
+      for(const [w,c] of [[5,'k'],[3,'s'],[2,'S']]){
         stroke(h.x+5*d,h.y+13,ex,ey,w,c);
         stroke(ex,ey,wx,wy,w,c);
       }
-      stroke(ex-1,ey-1,wx-1,wy-1,1,'{');
+      stroke(ex-1,ey-1,wx-1,wy-1,1,'S');
       if(wy<h.y+14&&d>0&&posa===1)stamp('ciocca',wx-2,wy-2);
       else stamp('dita',wx-2,wy-1,d>0||(posa===2&&bacio>.46));
     }
