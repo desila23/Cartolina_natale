@@ -21,7 +21,7 @@ function suono(nome,sr){
     case 'campana':
       for(let i=0;i<sr*1.3;i++){
         const t=i/sr;
-        audio[i]=.057*Math.min(1,t*110)*Math.exp(-3.9*t)*
+        audio[i]=.24*Math.min(1,t*110)*Math.exp(-3.3*t)*
           (sin(2*PI*988*t)+.32*sin(2*PI*1486*t)+.13*sin(2*PI*2271*t));
       }
       break;

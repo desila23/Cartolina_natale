@@ -17,8 +17,8 @@
   const bank={};
   const state=render.state,dialog=get('ritratto');
   get('didascalia').textContent=lei?
-    'In onore della fantastica ballerina che era.\n(prima o poi tornerà a fare la spaccata)':
-    'Il più grande ricercato del mondo.\n(ricercato per troppa bellezza)';
+    'In onore della fantastica ballerina che era.\n(Prima o poi tornerà a fare la spaccata)':
+    'Il più grande ricercato del mondo.\n(Ricercato per troppa bellezza)';
   render.picture(dialog.querySelector('canvas'));
   dialog.onclick=()=>dialog.close();
   const zones=[];
@@ -52,8 +52,8 @@
     choices.forEach((item,i)=>item.setAttribute('aria-pressed',String(i===state.channel)));
     menu.showModal();choices[state.channel].focus({preventScroll:true});
   });
-  zone('albero','Cambia luci',[7,101,52,101],()=>state.lights=(state.lights+1)%4);
-  zone('ghirlanda','Suona la campanella',[128,107,40,40],()=>{state.ring=t;sfx('campana')});
+  zone('albero','Cambia luci',[7,101,52,101],()=>state.lights=(state.lights+1)%5);
+  zone('ghirlanda','Suona la campanella',[128,107,40,40],ringBell);
   zone('quadro','Ingrandisci quadro',[13,57,38,43],()=>dialog.showModal());
   zone('animale',lei?'Accarezza il gatto':'Saluta il cane',null,()=>{
     if(t-state.touch<.38)return;
@@ -79,8 +79,15 @@
       if(ac&&ac.state!=='running')ac.resume().catch(()=>{});
     }catch{ac=null}
   }
+  let bellSource;
+  function ringBell(){
+    state.ring=t;
+    if(muted)return;
+    if(!ac||ac.state!=='running')enableAudio();
+    if(ac)sfx('campana');
+  }
   function sfx(name){
-    if(!ac||muted||ac.state!=='running')return;
+    if(!ac||muted||(ac.state!=='running'&&name!=='campana'))return;
     if(!bank[name]){
       const raw=suono(name,ac.sampleRate);
       const b=ac.createBuffer(1,raw.length,ac.sampleRate);
@@ -88,6 +95,11 @@
       bank[name]=b;
     }
     const s=ac.createBufferSource();
+    if(name==='campana'){
+      bellSource?.stop();
+      bellSource=s;
+      s.onended=()=>{if(bellSource===s)bellSource=null};
+    }
     s.buffer=bank[name];s.connect(ac.destination);s.start();
   }
   function setMuted(value){
@@ -95,7 +107,7 @@
     mute.setAttribute('aria-pressed',String(!muted));
     mute.setAttribute('aria-label',muted?'Attiva audio':'Disattiva audio');
     music.muted=muted;
-    if(muted){music.pause();ac?.suspend().catch(()=>{})}
+    if(muted){music.volume=1;bellSource?.stop();music.pause();ac?.suspend().catch(()=>{})}
     else enableAudio();
   }
   function loop(now){
@@ -107,6 +119,9 @@
       last=now;
       nextFrame=Math.max(nextFrame+1000/30,now+1);
       t+=Math.min(.15,dt/1000);
+      // Lascia spazio al tintinnio e riporta il brano al volume normale.
+      const age=t-state.ring;
+      if(!muted&&age>=0&&age<1.3)music.volume=.48+.52*ease(age,.35,1.12);
       cues(mode,prev,t,opened,sfx);
       render(t,opened);
       if(opened!==null&&t-opened>5.8)again.hidden=false;
@@ -135,7 +150,7 @@
     if(!playing||again.hidden)return;
     t=0;last=null;opened=null;
     again.hidden=true;gift.hidden=false;
-    state.socks=[];state.ring=state.touch=-Infinity;state.tune=0;music.currentTime=0;
+    music.volume=1;state.socks=[];state.ring=state.touch=-Infinity;state.tune=0;music.currentTime=0;
     enableAudio();render(t);
   }
   start.addEventListener('click',begin);
