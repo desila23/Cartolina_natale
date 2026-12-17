@@ -6,14 +6,73 @@
   document.body.dataset.modo=mode;
   const canvas=get('stage'),start=get('inizio'),gift=get('pacco'),mute=get('audio'),again=get('ripeti');
   const music=get('musica');
-  music.src='audio/'+mode+'.wav';
+  const lei=mode==='lei';
+  const tracks=lei?['audio/lei.wav','audio/rapunzel.mp3','audio/goodbye.mp3']:
+    ['audio/lui.wav','audio/pokemon.mp3','audio/bluelock.mp3'];
+  const names=lei?['Barbie','Rapunzel','Orso Bear']:['One Piece','Pokémon','Blue Lock'];
+  music.src=tracks[0];
   const render=cartolina(canvas,mode);
   const chiudiCopertina=animaCopertina(canvas,mode);
   let t=0,nextFrame=0,last=null,opened=null,playing=false,muted=false,ac;
   const bank={};
+  const state=render.state,dialog=get('ritratto');
+  get('didascalia').textContent=lei?
+    'In onore della fantastica ballerina che era.\n(prima o poi tornerà a fare la spaccata)':
+    'Il più grande ricercato del mondo.\n(ricercato per troppa bellezza)';
+  render.picture(dialog.querySelector('canvas'));
+  dialog.onclick=()=>dialog.close();
+  const zones=[];
+  function zone(id,title,rect,action){
+    const btn=document.createElement('button');
+    btn.id=id;btn.hidden=true;btn.setAttribute('aria-label',title);
+    btn.onclick=action;canvas.parentNode.insertBefore(btn,gift);
+    zones.push({btn,rect});
+    return btn;
+  }
+  const menu=get('canali');
+  menu.querySelector('button').onclick=()=>menu.close();
+  menu.onclick=e=>{if(e.target===menu)menu.close()};
+  const choices=names.map((name,i)=>{
+    const choice=document.createElement('button');
+    choice.className='canale';
+    choice.innerHTML='<canvas width="18" height="14"></canvas><span><small>CH 0'+(i+1)+'</small>'+name+'</span><b>In onda</b>';
+    render.preview(choice.firstChild,i);
+    choice.onclick=()=>{
+      if(state.channel!==i){
+        state.channel=i;state.tune=t;
+        music.src=tracks[i];enableAudio();
+        tv.setAttribute('aria-label','TV · '+name+' · Scegli canale');
+      }
+      menu.close();
+    };
+    menu.append(choice);
+    return choice;
+  });
+  const tv=zone('tv','TV · '+names[0]+' · Scegli canale',[68,155,40,36],()=>{
+    choices.forEach((item,i)=>item.setAttribute('aria-pressed',String(i===state.channel)));
+    menu.showModal();choices[state.channel].focus({preventScroll:true});
+  });
+  zone('albero','Cambia luci',[7,101,52,101],()=>state.lights=(state.lights+1)%4);
+  zone('ghirlanda','Suona la campanella',[128,107,40,40],()=>{state.ring=t;sfx('campana')});
+  zone('quadro','Ingrandisci quadro',[13,57,38,43],()=>dialog.showModal());
+  zone('animale',lei?'Accarezza il gatto':'Saluta il cane',null,()=>{
+    if(t-state.touch<.38)return;
+    state.touch=t;sfx(lei?'gatto':'cane');
+  });
+  for(let i=0;i<3;i++)zone('calza'+i,'Muovi calza '+(i+1),[123+i*17,158,17,25],()=>state.socks[i]=t);
+  state.layout=(sx,sy,z)=>{
+    const [x,y]=state.pos;
+    for(const {btn,rect} of zones){
+      const [a,b,w,h]=rect||[x-12,y-17,24,22];
+      const l=Math.max(0,(a-sx)*z),r=Math.min(180,(a+w-sx)*z);
+      const top=Math.max(0,(b-sy)*z),bottom=Math.min(320,(b+h-sy)*z);
+      btn.hidden=r<=l||bottom<=top;
+      if(!btn.hidden)btn.style.cssText='left:'+l/1.8+'%;top:'+top/3.2+'%;width:'+(r-l)/1.8+'%;height:'+(bottom-top)/3.2+'%';
+    }
+  };
   function enableAudio(){
     if(muted)return;
-    music.play().catch(()=>{if(!document.hidden&&!music.ended&&music.paused)setMuted(true)});
+    music.play().catch(err=>{if(err.name!=='AbortError'&&!document.hidden&&!music.ended&&music.paused)setMuted(true)});
     try{
       const AC=window.AudioContext||window.webkitAudioContext;
       if(!ac&&AC)ac=new AC();
@@ -76,7 +135,7 @@
     if(!playing||again.hidden)return;
     t=0;last=null;opened=null;
     again.hidden=true;gift.hidden=false;
-    music.currentTime=0;
+    state.socks=[];state.ring=state.touch=-Infinity;state.tune=0;music.currentTime=0;
     enableAudio();render(t);
   }
   start.addEventListener('click',begin);
@@ -89,7 +148,7 @@
     else{enableAudio();resume()}
   });
   document.addEventListener('keydown',e=>{
-    if(e.repeat||e.ctrlKey||e.altKey||e.metaKey)return;
+    if(dialog.open||menu.open||e.repeat||e.ctrlKey||e.altKey||e.metaKey)return;
     if(playing&&e.key.toLowerCase()==='m')setMuted(!muted);
     if(e.target.tagName==='BUTTON')return;
     if(e.code==='Space'||e.code==='Enter'){e.preventDefault();if(!playing)begin();else unwrap()}

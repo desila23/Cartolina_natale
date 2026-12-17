@@ -27,10 +27,7 @@ function label(c,txt,x,y){
   lettering(c,txt,x+1,y+1,1,'#180911');
   lettering(c,txt,x,y,1,'#ffdea2');
 }
-function arrow(c,x,y){
-  for(let i=0;i<4;i++){c.fillStyle='#ffeaac';c.fillRect(x-i,y+i,2*i+1,1)}
-  c.fillRect(x-1,y+4,3,3);
-}
+
 function star(c,x,y,k){
   c.fillStyle='#ffd176';c.fillRect(x-k,y,k*2+1,1);c.fillRect(x,y-k,1,k*2+1);
   c.fillStyle='white';c.fillRect(x,y,1,1);
@@ -177,6 +174,8 @@ function copertina(canvas,modo,menu=false,t=0){
     lettering(c,txt,90,y+2,z,edge);
     lettering(c,txt,90,y,z,['#fffef3','#fff8de','#fff4d5','#ffebb9','#ffe2a1','#ffd58a','#ffc574']);
   }
+  c.save();
+  if(!menu)c.translate(0,12);
   title('BUON',49,3);title('NATALE',78,4);
   // Il destinatario spunta dalla busta col sigillo.
   c.save();c.translate(0,R(1.7*sin(t*2.2)));
@@ -233,8 +232,8 @@ function copertina(canvas,modo,menu=false,t=0){
     }
     for(const [a,q] of [[-2,0],[2,0],[0,-2],[0,2],[0,3]])lettering(c,nome,90+a,211+q,2,dark);
     lettering(c,nome,90,211,2,['#fffbea','#fffbea','#fff4d5','#ffebb9','#ffe2a1','#ffd58a','#ffc574']);
-    button('APRI LA CARTOLINA',232,accent,edge,light);
   }
+  c.restore();
   // Bordo da francobollo e rami di abete.
   for(let d of [-1,1]){
     let x=d<0?5:174;

@@ -1,6 +1,6 @@
 // Gli stessi brevi effetti vengono sintetizzati nel browser e nei filmati.
 function suono(nome,sr){
-  const audio=new Float32Array(R(sr*1.35));
+  const audio=new Float32Array(R(sr*(nome==='gatto'?2.5:1.35)));
   let seed=127;
   function nota(start,dur,vol,f,g=f,type='tri'){
     let phase=0,old=0;
@@ -18,6 +18,34 @@ function suono(nome,sr){
     }
   }
   switch(nome){
+    case 'campana':
+      for(let i=0;i<sr*1.3;i++){
+        const t=i/sr;
+        audio[i]=.057*Math.min(1,t*110)*Math.exp(-3.9*t)*
+          (sin(2*PI*988*t)+.32*sin(2*PI*1486*t)+.13*sin(2*PI*2271*t));
+      }
+      break;
+    case 'gatto':
+    case 'cane':{
+      const cat=nome==='gatto',dur=cat?.69:.29;
+      let phase=0,noise=0;
+      for(let i=0;i<audio.length;i++){
+        const t=i/sr,v=Math.min(1,t/dur);
+        seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+        noise=.87*noise+.13*(seed/2147483648-1);
+        const f=cat?520+240*sin(PI*Math.pow(v,.68))-165*v:295+188*sin(PI*Math.pow(v,.55))-80*v;
+        phase+=2*PI*f*(1+noise*(cat?.04:.28))/sr;
+        const voice=sin(phase)+(.68-.49*v)*sin(2*phase)+.29*sin(3*phase)+.12*sin(5*phase);
+        audio[i]=.108*voice*Math.pow(sin(PI*v),cat?.7:1.25)*(cat?1:1+noise);
+        if(cat&&t>.49){
+          const breath=.72+.27*sin(t*9);
+          const trill=2*PI*25*t+.55*sin(9*t);
+          audio[i]+=.087*breath*Math.min(1,(t-.49)*4,(2.5-t)*3)*
+            (.5+.5*sin(trill))*(sin(trill*5)+.46*sin(trill*8)+noise);
+        }
+      }
+      break;
+    }
     case 'clic':
       nota(0,.039,.155,980,240);nota(.01,.065,.27,0,0,'noise');
       nota(.059,.046,.128,620,190);nota(.06,.069,.21,0,0,'noise');break;
@@ -66,7 +94,6 @@ function cues(modo,da,a,open,play){
         for(const q of scatti)at(i+q,'clic');
         at(i+6.51,'pop');
       }else{
-        for(const q of [.94,1.58,2.16,2.68,3.10,3.53,3.91])at(i+q,'voce');
         at(i+4.29,'tocco');at(i+4.47,'occhi');
       }
     }

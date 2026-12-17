@@ -1,0 +1,130 @@
+// Miniature per il CRT, griglia 18 × 14.
+function programma(ctx,lei,canale,t){
+  ctx.save();
+  ctx.translate(79,167);
+  ctx.beginPath();ctx.rect(0,0,18,14);ctx.clip();
+  const b=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(R(x),R(y),w,h)};
+  const p=(x,y,c)=>b(x,y,1,1,c);
+  const oro='#ffbe50',bianco='#fff5cf',nero='#151330';
+  if(lei){
+    b(0,0,18,14,'#29195a');b(0,6,18,4,'#814786');b(0,10,18,4,'#314496');
+    for(let i=0;i<7;i++)b((i*7+R(t*3))%18,10+i%4,2,1,'#a479ca');
+    if(canale===1){
+      // Lanterne sul lago, con i riflessi sull'acqua.
+      for(let i=0;i<8;i++){
+        const x=(i*7+1)%18,y=10-(i*5+t*(1+i%3*.4))%13;
+        b(x,y,2,3,'#fb7351');b(x,y+1,2,1,bianco);
+        p(x,11+i%3,oro);
+      }
+      const x=5+2*sin(t);
+      b(x,10,8,1,nero);b(x+1,11,6,1,nero);
+      b(x+2,8,2,2,nero);b(x+5,8,2,2,oro);
+    }else{
+
+      // Un orsetto saluta la luna. Il muso resta leggibile anche sul CRT.
+      ctx.translate(18,0);ctx.scale(-1,1);
+      b(0,0,18,14,'#121643');b(0,9,18,5,'#392c71');
+      for(const [x,y] of [[1,3],[6,1],[9,4],[12,10],[16,12]])
+        p(x,y,sin(3*t+x)>0?bianco:'#928fda');
+      const moon=R(.55*sin(t*2))+1;
+      b(11,moon+1,6,6,bianco);b(12,moon,4,8,bianco);b(10,moon+2,8,4,bianco);
+      for(const x of [12,15])b(x,moon+2,1,t%3<.15?1:2,nero);
+      p(11,moon+4,'#ffb194');p(16,moon+4,'#ffb194');
+      p(12,moon+4,nero);p(15,moon+4,nero);b(13,moon+5,2,1,nero);
+      const blue='#288afa',sky='#78eaff',paw=8+R(sin(5*t));
+      b(2,11,6,3,blue);b(3,12,4,2,sky);
+      b(7,10,2,2,blue);b(8,paw,2,12-paw,blue);b(8,paw,2,1,sky);
+      for(const x of [1,6]){b(x,4,3,3,blue);p(x+1,5,sky)}
+      b(1,6,8,5,blue);b(2,5,6,7,blue);b(2,6,6,1,sky);
+      p(3,7,nero);p(7,7,nero);b(4,8,4,3,sky);b(5,8,2,1,nero);p(5,10,nero);
+    }
+  }else if(canale===1){
+    // Una creatura elettrica salta dall'erba durante una tempesta.
+    b(0,0,18,14,'#3570ba');b(0,8,18,6,'#408457');
+    for(let i=0;i<6;i++)b((i*7-R(t*6)%18+18)%18,9+i%4,3,1,'#b4df5e');
+    const y=6-4*Math.abs(sin(t*3));
+    b(5,11,8,1,nero);
+    b(6,y,6,5,oro);b(5,y+1,8,3,'#ffec53');
+    b(7,y-2,1,3,oro);b(10,y-2,1,3,oro);
+    p(7,y-2,nero);p(10,y-2,nero);
+    p(7,y+2,nero);p(10,y+2,nero);b(8,y+3,2,1,'#eb504d');
+    if(y<3)for(let i=0;i<10;i++)for(const d of [-1,1])b(8+d*(6+i%3),i,2,1,bianco);
+  }else{
+    const u=t%2;
+    b(0,0,18,14,'#123779');b(0,9,18,5,'#269583');
+    for(let i=0;i<4;i++)b(i*5,1,3,1,'#69dfff');
+    b(8,3,10,1,bianco);b(8,4,1,6,bianco);b(17,4,1,6,bianco);
+    for(let i=10;i<17;i+=2)b(i,4,1,5,'#4276a7');
+    b(2,4,2,2,nero);b(1,6,3,4,'#37aaff');b(1,10,1,3,nero);
+    b(3,10,3,1,nero);b(5,9,2,1,bianco);
+    const f=ease(u,.3,.85),x=6+8*f,y=9-4*f-2*sin(f*PI);
+    b(x-4,y+1,5,1,'#61deff');b(x,y,3,3,bianco);p(x+1,y+1,nero);
+    if(u>.84)for(let i=0;i<10;i++)p(x+1+sin(i*4)*10*(u-.84),y+1+Math.cos(i*4)*10*(u-.84),bianco);
+  }
+  ctx.restore();
+}
+
+// Il gatto rimane sul tappeto. Il cane segue il busto di MOSCA.
+function animale({box,stamp},lei,t,u,state){
+  const [x,y]=lei?[135,255]:state.lap;
+  state.pos=[x,y];
+  const a=t-state.touch, active=a>=0&&a<(lei?2.45:.48);
+  const b=(dx,dy,w,h,c)=>box(x+dx,y+dy,w,h,c);
+  const sprite=(rows,dx,dy,colors)=>rows.forEach((row,j)=>{
+    for(let i=0;i<row.length;i++)if(colors[row[i]])b(i+dx,j+dy,1,1,colors[row[i]]);
+  });
+  const ink='#241d30';
+  if(lei){
+    const gray={k:'#100f19',s:'#20202a',g:'#545663',h:'#777886',l:'#a6a4aa',p:'#d39394'};
+    b(-10,0,21,1,'#482036');
+    const lift=sin(t*3)>.5?1:0;
+    sprite([
+      '.....kkkkkkkk....',
+      '...kkhhsshgsskk..',
+      '..khgsgssgggssgk.',
+      '.khggssgsggggssgk',
+      'khggggsgggssggggk',
+      'kggsgggggggssgggk',
+      'kggssggssgggsgssk',
+      'kgggsgggssggggggk',
+      '.kgggggggggggggk.'
+    ],-6,-10-lift,gray);
+    // La coda ad anelli si avvolge attorno alle zampe.
+    sprite(['.............gsk','...kkkkkkkkkgssk','..kssggssggssggk','...kkkkkkkkkkkk.'],-5,-4,gray);
+    const nod=active?(a<.65?-2:R(.6*sin(t*24))):0;
+    sprite([
+      '.k.......k.','.khk...khk.','.kpgkskgpk.','.kgssgssgk.',
+      'khggsgsgghk','ksgggggggsk','ggkkgggkkgg','kggllpllggk',
+      '.kgllkllgk.','..kkkkkkk..'
+    ],-11,-11+nod,gray);
+    sprite(['kghhkgghk','kkllkkllk'],-10,-2,gray);
+    if(active&&a<.6)b(-6,-3+nod,2,1,ink);
+    if(!active){
+      const z=R(t*3)%6;
+      b(-9,-12-z,3,1,gray.l);b(-8,-11-z,1,1,gray.l);b(-9,-10-z,3,1,gray.l);
+    }
+  }else{
+    const dog={k:ink,o:'#f39b45',d:'#b65424',w:'#ffebbe',b:'#3187ff',p:'#ff6577'};
+    const happy=u>=0||active;
+    // Brevi battiti separati da pause diverse, indipendenti dallo scodinzolio.
+    const phase=u%21.7;
+    const blink=u>=0&&[1.9,6.6,9.85,15.4,18.05].some(at=>phase>=at&&phase<at+.16);
+    for(let i=0;i<7;i++){
+      const v=-4-i*.64+sin(t*(happy?17:6)-i*.23)*i*(happy?.77:.3);
+      b(-5-i,v,2,3,i>4?dog.w:dog.o);
+    }
+    sprite(['..kkkkkkkk..','.kooooooook.','koooooooowwk','kooodbbbbbbk','kdooodbwwwwk','kdoooowwwwwk','.kwwkkwwkkwk','..kk..kk..k.'],-6,-8,dog);
+    const lift=active?-2:happy?R(.6*sin(t*10)):0;
+    sprite(['..kkkkkkkkk..','.kdooooooodk.','kdooooooooodk','kdooooooooodk',
+      'kdkoooooookdk','.kkoooooookk.','..koowwwwwk..','...kwwkkwwk..','....kwppwk...','.....kkkk....'],
+      -4,-14+lift,dog);
+    for(const dx of [0,5]){
+      b(dx,-10+lift,2,2,ink);
+      if(blink||(active&&u<0))b(dx,-9+lift,2,1,dog.o);
+      else b(dx,-10+lift,1,1,'#fff');
+    }
+    if(happy)b(2,-6+lift,2,2+R(.6*sin(t*14)),dog.p);
+    if(state.pat)stamp('hand',state.pat[0]-2,state.pat[1]-1);
+  }
+  if(active)stamp('cuore',x-3,y-17-R(5*a));
+}
