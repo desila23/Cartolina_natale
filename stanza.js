@@ -442,8 +442,7 @@ function quadro(c){
 }
 function decorazioni(c){
   const oro='#ffcb6b',bianco='#fff2ca';
-  const bows=[[148,142]];
-  if(ballet)bows.push([27,132],[41,145],[22,166],[44,181],[29,193],[66,113],[113,113]);
+  const bows=ballet?[[148,142],[27,132],[41,145],[22,166],[44,181],[29,193],[66,113],[113,113]]:[];
   for(const [x,y] of bows){
     drawBitmap(c,x-4,y-2,['pp.....pp','pplp.plpp','lpppgpppl','pp.r.r.pp','..r...r..','.pl...lp.'],
       {p:'#ff74a1',r:'#b02c63',l:'#ffd0db',g:oro});
@@ -1112,7 +1111,20 @@ function drawStaticFireplace(c) {
     '.0110.0110.',
     '.000...000.'
   ];
-  drawBitmap(c, 143, 140, bowRows, { '0': OUTLINE, '1': '#8c1528', '2': '#d62840', '3': '#ff5c70' });
+  if(ballet)drawBitmap(c, 143, 140, bowRows, { '0': OUTLINE, '1': '#8c1528', '2': '#d62840', '3': '#ff5c70' });
+  else drawBitmap(c,143,138,[
+    '...kkkkk...',
+    '..krrrrrk..',
+    '.krwwrrrrk.',
+    'krwrkkkrrdk',
+    'krrkwwwkrdk',
+    'kkkkwwwkkkk',
+    'kwwkwwskwsk',
+    'kwwwkkkwssk',
+    '.kwwwwwssk.',
+    '..ksssssk..',
+    '...kkkkk...'
+  ],{k:'#100e1a',r:'#ff263a',d:'#b51429',w:'#fffdf3',s:'#a4b8d7'});
 
   // --- 3 CANDELE SULLA MENSOLA (appoggiate a y = 157) ---
   // Candela 1 (sx alta: cera 126..127, y = 149..155)
