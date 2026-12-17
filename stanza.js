@@ -271,11 +271,19 @@ const TREE_LIGHTS = [
   { x: 39, y: 195, c: '#ff425e', w: '#ffd9e0', rgb: [255, 66, 94],  p: 1.2 }
 ].slice(0, 15);
 
-function lamp(i){
-  const bulb=TREE_LIGHTS[i];
-  if(!state.lights)return bulb;
-  const rgb=[[ [255,98,28],[255,216,76] ],[ [52,163,255],[86,255,245] ],[ [255,55,142],[181,89,255] ]][state.lights-1][i%2];
+const rainbow=[[255,32,49],[255,122,12],[255,231,20],[25,247,83],[13,221,255],[53,82,255],[194,47,255]];
+const treePalettes=[
+  TREE_LIGHTS,
+  [[255,98,28],[255,216,76]],
+  [[52,163,255],[86,255,245]],
+  [[255,55,142],[181,89,255]],
+  rainbow
+].map((palette,index)=>index===0?palette:TREE_LIGHTS.map((bulb,i)=>{
+  const rgb=palette[i%palette.length];
   return {...bulb,w:'#fffbea',c:'rgb('+rgb+')',rgb};
+}));
+function lamp(i){
+  return treePalettes[state.lights||0][i];
 }
 const TREE_GARLANDS = [
   { x0: 23, x1: 41, y: 134, sag: 4 },
@@ -434,12 +442,13 @@ function quadro(c){
 }
 function decorazioni(c){
   const oro='#ffcb6b',bianco='#fff2ca';
+  const bows=[[148,142]];
+  if(ballet)bows.push([27,132],[41,145],[22,166],[44,181],[29,193],[66,113],[113,113]);
+  for(const [x,y] of bows){
+    drawBitmap(c,x-4,y-2,['pp.....pp','pplp.plpp','lpppgpppl','pp.r.r.pp','..r...r..','.pl...lp.'],
+      {p:'#ff74a1',r:'#b02c63',l:'#ffd0db',g:oro});
+  }
   if(ballet){
-    // Fiocchi sull’abete.
-    for(const [x,y] of [[27,132],[41,145],[22,166],[44,181],[29,193],[148,142],[66,113],[113,113]]){
-      drawBitmap(c,x-4,y-2,['pp.....pp','pplp.plpp','lpppgpppl','pp.r.r.pp','..r...r..','.pl...lp.'],
-        {p:'#ff74a1',r:'#b02c63',l:'#ffd0db',g:oro});
-    }
     for(let i=0;i<3;i++){
       const a=65+i*16;
       for(let k=0;k<=16;k++){
@@ -449,7 +458,6 @@ function decorazioni(c){
     }
     for(const x of [65,81,97,113])drawLightCluster(c,x,66,bianco,'#fe93b9',2);
   }else{
-    drawBitmap(c,142,123,paglia,vela);
     // Bandiere della cabina.
     for(let j=0;j<7;j++){
       const x=66+7*j,y=65+Math.round(2*Math.sin(j*Math.PI/6));
@@ -1406,7 +1414,7 @@ function drawAmbientAnimations(t) {
   calze(ctx,t);
   const age=t-(state.ring??-Infinity);
   const offset=age<1?Math.round(3*Math.sin(age*20)*Math.exp(-2*age)):0;
-  drawBitmap(ctx,144+offset,ballet?123:130,[
+  drawBitmap(ctx,144+offset,123,[
     '...kkk...','..kgwgk..','.kgwggdk.','.kgwggdk.','kggggggdk','kwwgggggk','kkkkkkkkk','...kgk...'
   ],{k:OUTLINE,g:'#ffbf31',w:'#fff4b6',d:'#cd682d'});
   drawAnimatedLights(t);
@@ -1787,8 +1795,9 @@ function drawAnimatedLights(t) {
     const g = TREE_GARLANDS[gi];
     if(state.lights)for(let x=g.x0;x<=g.x1;x++){
       const q=(x-g.x0)/(g.x1-g.x0),y=Math.round(g.y+4*g.sag*q*(1-q));
-      rect(ctx,x,y,1,2,lamp(gi).c);
-      if((x-g.x0)%5===0)drawLightCluster(ctx,x,y+1,'#fffada',lamp(gi+1).c,2);
+      const band=state.lights===4?Math.round(q*(rainbow.length-1)):gi;
+      rect(ctx,x,y,1,2,lamp(band).c);
+      if((x-g.x0)%5===0)drawLightCluster(ctx,x,y+1,'#fffada',lamp(state.lights===4?band:gi+1).c,2);
     }
     for (let k = 0; k < 2; k++) {
       const u = (t * 0.32 + gi * 0.31 + k * 0.5) % 1.0;
