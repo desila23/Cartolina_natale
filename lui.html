@@ -5,32 +5,41 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=contain">
   <meta name="theme-color" content="#0b060b">
   <title>Buon Natale, JJ!</title>
-  <link rel="stylesheet" href="base.css?v=8">
-  <link rel="icon" type="image/svg+xml" href="icona-lui.svg?v=8">
+  <link rel="stylesheet" href="base.css?v=12">
+  <link rel="icon" type="image/svg+xml" href="icona-lui.svg?v=12">
 </head>
 <body data-modo="lui">
   <main>
     <canvas id="stage" width="540" height="960" role="img" aria-label="Cartolina di Natale per JJ. Tre amici davanti al camino e un pacchetto viola da aprire."></canvas>
-    <button id="inizio" aria-label="Apri la cartolina con la musica"></button>
+    <button id="inizio" aria-label="Tocca la busta per iniziare con la musica"></button>
     <button hidden id="pacco" aria-label="Scarta il pacchetto"></button>
     <button hidden class="icona" id="audio" aria-pressed="true" aria-label="Disattiva audio">
       <svg viewBox="0 0 16 16" aria-hidden="true">
-        <path d="M1 6h3V5h1V4h1V3h2v10H6v-1H5v-1H4v-1H1Z"/>
-        <path class="on" d="M10 6h1v4h-1zM12 4h1v1h1v6h-1v1h-1v-2h1V6h-1z"/>
-        <path class="off" d="M10 6h1v1h-1zM11 7h1v1h-1zM12 8h1v1h-1zM13 9h1v1h-1zM14 10h1v1h-1zM10 10h1v1h-1zM11 9h1v1h-1zM13 7h1v1h-1zM14 6h1v1h-1z"/>
+        <path d="M1 6h3V4h2V2h3v12H6v-2H4v-2H1Z"/>
+        <path class="on" d="M10 6h2v4h-2zM12 3h2v2h-2zM14 5h2v6h-2zM12 11h2v2h-2z"/>
+        <path class="off" d="M10 5h2v2h-2zM14 5h2v2h-2zM12 7h2v2h-2zM10 9h2v2h-2zM14 9h2v2h-2z"/>
       </svg>
     </button>
     <button hidden class="icona" id="ripeti" aria-label="Ricomincia con il pacco chiuso">
       <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 1h2v2h5v1h2v2h1v6h-2v2H5v-2H3v-2h2v1h1v1h6v-2h1V7h-1V5H7v2H5V6H4V5H3V3h1V2h1z"/></svg>
     </button>
+    <dialog id="canali" aria-labelledby="titolo-tv">
+      <header><strong id="titolo-tv">Scegli canale</strong><button aria-label="Chiudi">×</button></header>
+    </dialog>
+    <dialog id="ritratto" aria-labelledby="didascalia">
+      <button aria-label="Chiudi quadro">×</button>
+      <canvas width="38" height="43"></canvas>
+      <p id="didascalia"></p>
+    </dialog>
     <audio id="musica" loop preload="auto" playsinline></audio>
   </main>
   <noscript>Per aprire la cartolina attiva JavaScript.</noscript>
-  <script src="stanza.js?v=8"></script>
-  <script src="pixel.js?v=8"></script>
-  <script src="titoli.js?v=8"></script>
-  <script src="scena.js?v=8"></script>
-  <script src="suoni.js?v=8"></script>
-  <script src="controlli.js?v=8"></script>
+  <script src="stanza.js?v=12"></script>
+  <script src="pixel.js?v=12"></script>
+  <script src="titoli.js?v=12"></script>
+  <script src="extra.js?v=12"></script>
+  <script src="scena.js?v=12"></script>
+  <script src="suoni.js?v=12"></script>
+  <script src="controlli.js?v=12"></script>
 </body>
 </html>

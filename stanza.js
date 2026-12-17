@@ -1,5 +1,5 @@
 // Scenografia della cartolina originale. Un pixel della griglia = un pixel di disegno.
-function creaStanza(canvas, SCENE_MODE) {
+function creaStanza(canvas, SCENE_MODE,state={}) {
 const ballet=SCENE_MODE==='lei';
 const arredo=ballet?{
   parete:['#411937','#65274e','#552041','#86345c','#aa527c'],
@@ -271,6 +271,12 @@ const TREE_LIGHTS = [
   { x: 39, y: 195, c: '#ff425e', w: '#ffd9e0', rgb: [255, 66, 94],  p: 1.2 }
 ].slice(0, 15);
 
+function lamp(i){
+  const bulb=TREE_LIGHTS[i];
+  if(!state.lights)return bulb;
+  const rgb=[[ [255,98,28],[255,216,76] ],[ [52,163,255],[86,255,245] ],[ [255,55,142],[181,89,255] ]][state.lights-1][i%2];
+  return {...bulb,w:'#fffbea',c:'rgb('+rgb+')',rgb};
+}
 const TREE_GARLANDS = [
   { x0: 23, x1: 41, y: 134, sag: 4 },
   { x0: 17, x1: 47, y: 157, sag: 6 },
@@ -429,9 +435,7 @@ function quadro(c){
 function decorazioni(c){
   const oro='#ffcb6b',bianco='#fff2ca';
   if(ballet){
-    // Diadema al centro della ghirlanda e fiocchi sull'abete.
-    const tiara=['......g......','g....ggg....g','gg..gg.gg..gg','ggg.g.p.g.ggg','.ggggpppgggg.','.gwwwwwwwwwg.','.ggggggggggg.'];
-    drawBitmap(c,142,123,tiara,{g:oro,p:'#fb579e',w:bianco});
+    // Fiocchi sull’abete.
     for(const [x,y] of [[27,132],[41,145],[22,166],[44,181],[29,193],[148,142],[66,113],[113,113]]){
       drawBitmap(c,x-4,y-2,['pp.....pp','pplp.plpp','lpppgpppl','pp.r.r.pp','..r...r..','.pl...lp.'],
         {p:'#ff74a1',r:'#b02c63',l:'#ffd0db',g:oro});
@@ -1147,6 +1151,13 @@ function drawStaticFireplace(c) {
     }
   }
 
+}
+function calze(c,t){
+  function appesa(c,x,y,rows,palette){
+    const age=t-(state.socks?.[(x-127)/17]??-Infinity);
+    const swing=age<1.6?4.5*Math.sin(16*age)*Math.exp(-2.1*age):0;
+    rows.forEach((row,j)=>drawBitmap(c,x+Math.round(swing*j/11),y+j,[row],palette));
+  }
   // --- 3 CALZE NATALIZIE (9x12 px con contorno 1px, libere dall'arco fuoco) ---
   const stockingShape = [
     '..000000.',
@@ -1162,9 +1173,9 @@ function drawStaticFireplace(c) {
     '0111300..',
     '.0000....'
   ];
-  drawBitmap(c, 127, 164, stockingShape, { '0': OUTLINE, '1': '#f0e6d2', '2': '#c4b89d', '3': '#b82135', '4': '#e63e52' });
-  drawBitmap(c, 144, 163, stockingShape, { '0': OUTLINE, '1': '#f0d878', '2': '#bd9328', '3': '#1d5e3c', '4': '#2e8252' });
-  drawBitmap(c, 161, 164, stockingShape, { '0': OUTLINE, '1': '#f0e6d2', '2': '#c4b89d', '3': '#7d1b32', '4': '#a82944' });
+  appesa(c, 127, 164, stockingShape, { '0': OUTLINE, '1': '#f0e6d2', '2': '#c4b89d', '3': '#b82135', '4': '#e63e52' });
+  appesa(c, 144, 163, stockingShape, { '0': OUTLINE, '1': '#f0d878', '2': '#bd9328', '3': '#1d5e3c', '4': '#2e8252' });
+  appesa(c, 161, 164, stockingShape, { '0': OUTLINE, '1': '#f0e6d2', '2': '#c4b89d', '3': '#7d1b32', '4': '#a82944' });
 }
 
 function drawStaticChristmasTree(c) {
@@ -1392,6 +1403,12 @@ function drawAmbientAnimations(t) {
   drawAnimatedWindow(t);
   drawAnimatedTvAndClock(t);
   drawAnimatedFireplaceAndCandles(t);
+  calze(ctx,t);
+  const age=t-(state.ring??-Infinity);
+  const offset=age<1?Math.round(3*Math.sin(age*20)*Math.exp(-2*age)):0;
+  drawBitmap(ctx,144+offset,ballet?123:130,[
+    '...kkk...','..kgwgk..','.kgwggdk.','.kgwggdk.','kggggggdk','kwwgggggk','kkkkkkkkk','...kgk...'
+  ],{k:OUTLINE,g:'#ffbf31',w:'#fff4b6',d:'#cd682d'});
   drawAnimatedLights(t);
   drawRoomParticles(t);
 }
@@ -1635,7 +1652,8 @@ function drawAnimatedTvAndClock(t) {
 
   // Schermo TV CRT 18x14 px (x = 79..96, y = 167..180)
   const sx = 79, sy = 167, sw = 18, sh = 14;
-  if(ballet)drawTvBarbiePrincesses(t,sx,sy,sw,sh);
+  if(state.channel)programma(ctx,ballet,state.channel,t-state.tune);
+  else if(ballet)drawTvBarbiePrincesses(t,sx,sy,sw,sh);
   else drawTvMare(t,sx,sy,sw,sh);
 
   // Riflesso vetro 2px in alto a sinistra (scanline applicate in drawLightingAndDitherOverlay)
@@ -1754,16 +1772,24 @@ function drawAnimatedLights(t) {
   }
 
   for (let i = 0; i < TREE_LIGHTS.length; i++) {
-    const tl = TREE_LIGHTS[i];
+    const tl = lamp(i);
     const wave = Math.sin(t * 3.0 + tl.p);
     const intensity = wave > 0.65 ? 3 : wave > -0.3 ? 2 : 1;
     treeBulbLevel[i] = intensity;
-    drawLightCluster(ctx, tl.x, tl.y, tl.w, tl.c, intensity);
+    if(state.lights){
+      rect(ctx,tl.x-1,tl.y-1,3,3,tl.c);
+      drawLightCluster(ctx,tl.x,tl.y,tl.w,tl.c,3);
+    }else drawLightCluster(ctx,tl.x,tl.y,tl.w,tl.c,intensity);
   }
 
   // Riflessi speculari 1px lungo i 3 festoni dorati dell'albero
   for (let gi = 0; gi < TREE_GARLANDS.length; gi++) {
     const g = TREE_GARLANDS[gi];
+    if(state.lights)for(let x=g.x0;x<=g.x1;x++){
+      const q=(x-g.x0)/(g.x1-g.x0),y=Math.round(g.y+4*g.sag*q*(1-q));
+      rect(ctx,x,y,1,2,lamp(gi).c);
+      if((x-g.x0)%5===0)drawLightCluster(ctx,x,y+1,'#fffada',lamp(gi+1).c,2);
+    }
     for (let k = 0; k < 2; k++) {
       const u = (t * 0.32 + gi * 0.31 + k * 0.5) % 1.0;
       const gx = Math.round(g.x0 + (g.x1 - g.x0) * u);
@@ -2016,11 +2042,11 @@ function drawLightingAndDitherOverlay(t) {
     stampDiamondPool(b.x, b.y, rad, b.rgb[0], b.rgb[1], b.rgb[2], str);
   }
   for (let i = 0; i < TREE_LIGHTS.length; i++) {
-    const tl = TREE_LIGHTS[i];
+    const tl = lamp(i);
     const lvl = treeBulbLevel[i];
     const rad = lvl >= 3 ? 4 : 3;
     const str = lvl === 3 ? 0.17 : (lvl === 2 ? 0.11 : 0.06);
-    stampDiamondPool(tl.x, tl.y, rad, tl.rgb[0], tl.rgb[1], tl.rgb[2], str);
+    stampDiamondPool(tl.x,tl.y,state.lights?9:rad,...tl.rgb,state.lights?.25+str:str);
   }
   stampDiamondPool(32, 106, 7, 255, 218, 96, 0.09 + starSparkleLevel * 0.07);
 
@@ -2293,6 +2319,18 @@ return {
     placeholderMask.fill(0);
     ctx.drawImage(bgCanvas,0,0);
     drawAmbientAnimations(t);
+  },
+  preview(target,i){
+    ctx.save();
+    if(i)programma(ctx,ballet,i,.68);
+    else if(ballet)drawTvBarbiePrincesses(1,79,167,18,14);
+    else drawTvMare(1,79,167,18,14);
+    ctx.restore();
+    target.getContext('2d').drawImage(canvas,79,167,18,14,0,0,18,14);
+  },
+  picture(target){
+    const c=target.getContext('2d');
+    c.save();c.translate(-13,-57);quadro(c);c.restore();
   },
   shadow: drawGroundShadow,
   mask: placeholderMask,

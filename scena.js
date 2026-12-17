@@ -120,7 +120,8 @@ function cartolina(canvas,modo) {
   const lei=modo==='lei', hero=modo, toy='orso';
   const world=document.createElement('canvas');
   world.width=180;world.height=320;
-  const room=creaStanza(world,modo), ctx=world.getContext('2d');
+  const state={channel:0,lights:0,touch:-Infinity,socks:[]};
+  const room=creaStanza(world,modo,state), ctx=world.getContext('2d');
   const view=canvas.getContext('2d');
   const scale=canvas.width/180;
   view.imageSmoothingEnabled=false;
@@ -334,10 +335,11 @@ function cartolina(canvas,modo) {
     if(t>8.5)sparkle(h.hx+11,h.hy+1,t*.63);
     pacco(regalo,fondo,-1);
   }
-  // Una chiacchierata troppo lunga, poi un colpetto sulla spalla e lo sguardo della foto.
+  // TU allunga le mani tre volte, MOSCA protegge il cucciolo.
   function seduti(s,u=-1,show=0){
     const attesa=u<0, quiet=attesa?1:1-ease(u,0,.4);
-    const talk=quiet>.82&&s>.67&&s<4.3;
+    const reach=quiet*(pulse(s,.5,1.58,.42)+pulse(s,1.65,2.77,.4)+pulse(s,2.85,4.34,.42));
+    const pet=quiet*(1-pulse(s,3.38,5.25,.36));
     const gira=pulse(s,2.52,6.16,.55)*quiet;
     const carica=pulse(s,3.55,4.32,.19)*quiet;
     const colpo=pulse(s,4.14,4.69,.15)*quiet;
@@ -355,24 +357,25 @@ function cartolina(canvas,modo) {
     const k=clap?2+1.5*beat:7;
     const mano=d=>[d*mix(k-2*gatto,8,sistema)+2*scuoti,
       mix(clap?15:18,8+chiudi,sistema),d*(1+gatto+2*sistema)];
-    const tu=actor('tu',postoTu,244,{dir:1,lean:talk?2:-2*reazione+2*scuoti,
-      nod:talk?beat:mix(sin(time*3)*.65,1,gatto)+2*chiudi-sorpresa,
-      sway:(talk?1:0)-2*reazione+scuoti, talk, gatto,
-      mood:blink?'hug':sorpresa>.38||reazione>.4?'oh':clap?'happy':'open',
-      arms:talk?[[-9,12+3*sin(time*7),-1],[4,14+2*beat]]:[mano(-1),mano(1)]});
+    const tu=actor('tu',postoTu,244,{dir:1,lean:2*reach-2*reazione+2*scuoti,
+      nod:mix(sin(time*3)*.65,1,gatto)+2*chiudi-sorpresa+reach,
+      sway:4*reach-2*reazione+scuoti,gatto,
+      mood:blink?'hug':sorpresa>.38||reazione>.4?'oh':clap||reach>.5?'happy':'open',
+      arms:[-1,1].map(d=>{
+        const [ax,ay,bend]=mano(d);
+        return [mix(ax,d<0?10:14,reach),mix(ay,d<0?22:17,reach),mix(bend,d<0?3:0,reach)];
+      })});
     if(gatto>.45)for(let d of [-1,1])stamp('guanto',tu.x+mano(d)[0]-2,tu.y+17);
     if(fase>8.52&&fase<8.93)sparkle(tu.hx-6,tu.hy+5,(fase-8.52)*2);
     const l=actor('lei',postoAmico,244,{dir:gira>.46?-1:1,lean:-gira+show,sway:-2*colpo,
       mood:clap?'happy':gira>.7?'wink':attesa?'proud':'open',nod:sin(time*3.6)*.62-(attesa?1:0),
-      arms:[null,[7,18,attesa?3:1]]});
-    if(talk){
-      for(let j=0;j<3;j++){
-        const d=(time*4.4+j/3)%1;
-        const x=tu.hx-3+j*4, y=tu.hy-2-R(d*5);
-        if(d<.8)stroke(x,y,x+j-1,y-2,1,j===1?'W':'6');
-      }
-    }
-    const tx=mix(l.x-6+3*carica,tu.x+8,colpo);
+      arms:[null,null]});
+    state.lap=[l.x,l.y+26];
+    const px=l.x+mix(6,2+3*sin(time*5),pet);
+    const py=l.y+mix(21,12-Math.abs(sin(time*5)),pet);
+    arm('lei',l.x+5,l.y+13,px,py,3);
+    state.pat=[px,py];
+    const tx=mix(l.x-6+3*carica,tu.x+7,colpo);
     const ty=mix(l.y+18-7*carica,tu.y+14,colpo);
     arm('lei',l.x-5,l.y+13,tx,ty,-1);
     if(colpo>.45)stamp(['.kkkk.','kSSSSk','kSsSsk','.kkkk.'],tx-3,ty-1);
@@ -611,6 +614,7 @@ function cartolina(canvas,modo) {
       const h=actor(id,x,244,{dir:1,lean:ride?d:1,nod:.6*sin(5*time+d)-1.6*salta,
         duck:-salta,sway:r*sin(6*time+d),mood:ride?'happy':t>2&&t<3.96?'oh':'open',
         arms:[[-a,18-3*clap,-1],[a,18-3*clap,1]]});
+      if(id==='lei')state.lap=[h.x,h.y+26];
       if(ride&&battito>.22)segni(h.hx+d*8,h.hy-1,d);
       if(r>.5&&d===1)love(h.hx+3,h.hy-1,t*.84,d);
       if(r>.5&&d===-1)sparkle(h.hx-11,h.hy+1,t*1.75);
@@ -768,10 +772,12 @@ function cartolina(canvas,modo) {
   function render(t,opened=null,video=false){
     time=t;
     let u=opened==null?-1:t-opened;
+    state.pat=null;
     room.start(t);
     if(u<0){if(lei)foto(t%giroFoto);else segreto(t%giroSegreto)}
     else if(u<fineScarto){pubblico(u,opened);apri(u)}
     else dopo(u,opened);
+    animale(pennello,lei,t,u,state);
     room.finish(t);
     const base=1+.22*ease(t,.18,2.46);
     let zoom=base+.36*ease(u,0,1.53);
@@ -780,13 +786,12 @@ function cartolina(canvas,modo) {
     const sx=(180-w)*.482,sy=(320-h)*(.917+(lei?0:.026*ease(u,3.35,5.92)));
     view.drawImage(world,sx,sy,w,h,0,0,canvas.width,canvas.height);
     view.save();view.scale(scale,scale);
-    if(u<0&&!video){
-      const gx=R((regalo-sx)*zoom),yy=R((fondo-sy)*zoom+6+sin(t*4)*1.5);
-      arrow(view,gx,yy);
-      label(view,'TOCCA IL PACCO',90,293);
-    }
+    state.layout?.(sx,sy,zoom);
     if(u>6){view.globalAlpha=ease(u,6,6.4);auguri(view,t,true)}
     view.restore();
   }
+  render.state=state;
+  render.preview=room.preview;
+  render.picture=room.picture;
   return render;
 }

@@ -11,7 +11,33 @@ button:focus-visible{outline:2px dashed #ffdd8d;outline-offset:-3px}
 .icona{top:0;width:14%;aspect-ratio:1;min-width:36px;display:grid;place-items:center}
 .icona svg{display:block;width:45%;height:45%;filter:drop-shadow(0 2px #1e0f15);fill:currentColor;shape-rendering:crispEdges}
 .icona:hover,.icona:focus-visible{color:white}
-#audio{right:1%}
+
 #ripeti{left:1%}
 #audio[aria-pressed=false] .on,#audio[aria-pressed=true] .off{display:none}
 noscript{position:fixed;inset:10%;color:white;text-align:center}
+body{--accent:#ff87c7}
+body[data-modo=lui]{--accent:#83dcff}
+#audio{top:1.6%;right:3%;width:8.5%;min-width:30px;border:2px solid currentColor;border-radius:8px;background:#1a0e1ddd;color:var(--accent);box-shadow:0 0 10px color-mix(in srgb,var(--accent) 45%,transparent);z-index:2}
+#audio[aria-pressed=false]{box-shadow:none;color:#ead8bf;border-color:#967a75}
+#audio:active{transform:scale(.92)}
+#ritratto{background:#241324;color:#ffedc5;border:3px solid #ffcd7d;text-align:center;padding:1.6rem 1rem .5rem;width:min(88vw,42vh,360px);font:bold clamp(14px,2.1vh,18px)/1.45 monospace;box-shadow:0 0 0 4px #452033}
+#ritratto::backdrop{background:#100718cc}
+#ritratto canvas{width:75%;height:auto;margin:auto}
+#ritratto button{right:0;top:0;width:36px;height:36px;font:bold 24px monospace}
+#audio::before{content:"";position:absolute;inset:-6px}
+#canali{width:min(87vw,380px);padding:16px;border:2px solid #ffc978;border-radius:12px;background:#281421;color:#ffe8b5;font:bold 17px monospace;box-shadow:0 4px #6a3541,0 12px 40px #10081399}
+body[data-modo=lui] #canali{background:#102039}
+#canali::backdrop{background:#100818a8;backdrop-filter:blur(4px)}
+#canali header,#canali button{display:flex;align-items:center;gap:12px}
+#canali header{justify-content:space-between;text-transform:uppercase;letter-spacing:1px}
+#canali button{position:relative;font:inherit;border:1px solid #ffffff42;border-radius:7px;justify-content:center}
+#canali header button{width:32px;height:32px;font-size:23px}
+#canali .canale{margin-top:11px;width:100%;padding:11px;text-align:left;background:#08071566;font-size:clamp(14px,4vw,17px)}
+#canali canvas{width:45px;height:35px;outline:2px solid #090611;flex:none}
+.canale span{flex:1}
+.canale small{display:block;color:var(--accent);font-size:11px;letter-spacing:1px;margin-bottom:3px}
+.canale b{font-size:11px;color:var(--accent)}
+.canale[aria-pressed=false] b{display:none}
+#canali .canale[aria-pressed=true],#canali button:hover{border-color:var(--accent);background:#ffffff0d}
+#canali button:focus-visible{outline-offset:2px}
+#didascalia{white-space:pre-line;text-wrap:balance}
