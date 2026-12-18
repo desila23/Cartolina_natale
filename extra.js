@@ -91,7 +91,10 @@ function animale({box,stamp},lei,t,u,state){
     ],-6,-10-lift,gray);
     // La coda ad anelli si avvolge attorno alle zampe.
     sprite(['.............gsk','...kkkkkkkkkgssk','..kssggssggssggk','...kkkkkkkkkkkk.'],-5,-4,gray);
-    const nod=active?(a<.65?-2:R(.6*sin(t*24))):0;
+    // Lo sguardo segue il tempo della stanza anche durante e dopo lo scarto.
+    const phase=t%26;
+    const glance=Math.max(pulse(phase,4.2,6.1),pulse(phase,13.4,14.7),pulse(phase,21,23.2));
+    const nod=active?(a<.65?-2:R(.6*sin(t*24))):-R(glance);
     sprite([
       '.k.......k.','.khk...khk.','.kpgkskgpk.','.kgssgssgk.',
       'khggsgsgghk','ksgggggggsk','ggkkgggkkgg','kggllpllggk',
@@ -99,7 +102,15 @@ function animale({box,stamp},lei,t,u,state){
     ],-11,-11+nod,gray);
     sprite(['kghhkgghk','kkllkkllk'],-10,-2,gray);
     if(active&&a<.6)b(-6,-3+nod,2,1,ink);
-    if(!active){
+    if(!active&&glance>.25){
+      for(const dx of [-9,-4]){
+        b(dx-1,-6+nod,3,3,gray.k);
+        const opening=glance>.78?2:1;
+        b(dx-1,-5+nod,1,opening,'#bdd577');
+        b(dx+1,-5+nod,1,opening,'#f2ce63');
+        if(glance>.78)b(dx,-6+nod,1,1,'#fffada');
+      }
+    }else if(!active){
       const z=R(t*3)%6;
       b(-9,-12-z,3,1,gray.l);b(-8,-11-z,1,1,gray.l);b(-9,-10-z,3,1,gray.l);
     }
