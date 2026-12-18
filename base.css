@@ -25,7 +25,7 @@ body[data-modo=lui]{--accent:#83dcff}
 #ritratto canvas{width:75%;height:auto;margin:auto}
 #ritratto button{right:0;top:0;width:36px;height:36px;font:bold 24px monospace}
 #audio::before{content:"";position:absolute;inset:-6px}
-#canali{width:min(87vw,380px);padding:16px;border:2px solid #ffc978;border-radius:12px;background:#281421;color:#ffe8b5;font:bold 17px monospace;box-shadow:0 4px #6a3541,0 12px 40px #10081399}
+#canali{width:min(87vw,380px);max-height:min(86dvh,640px);overflow-y:auto;padding:16px;border:2px solid #ffc978;border-radius:12px;background:#281421;color:#ffe8b5;font:bold 17px monospace;box-shadow:0 4px #6a3541,0 12px 40px #10081399}
 body[data-modo=lui] #canali{background:#102039}
 #canali::backdrop{background:#100818a8;backdrop-filter:blur(4px)}
 #canali header,#canali button{display:flex;align-items:center;gap:12px}
