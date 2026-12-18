@@ -17,7 +17,7 @@
   const bank={};
   const state=render.state,dialog=get('ritratto');
   get('didascalia').textContent=lei?
-    'Migliore ballerina della storia.\n(Prima o poi tornerà a fare la spaccata)':
+    'Ritratto della migliore ballerina della storia.\n(Prima o poi tornerà a fare la spaccata)':
     'Il più grande ricercato del mondo.\n(Ricercato per troppa bellezza)';
   render.picture(dialog.querySelector('canvas'));
   dialog.onclick=()=>dialog.close();
