@@ -1525,69 +1525,48 @@ function drawStaticChristmasTree(c) {
     px(c, midX, gy - 1, ribCol);
     px(c, midX + 1, gy - 1, ribCol);
   }
-  // Panettoni al cioccolato: cupola a fungo dorata sporgente, pirottino plissettato e uno con fetta mancante.
-  function drawPanettone(gx, gy, sliced) {
-    const pal = {
-      k: OUTLINE,
-      c: '#34170f', // cioccolato fondente / gocce
-      C: '#542719', // glassa cioccolato
-      h: '#854b35', // riflesso lucido glassa
-      d: '#b86e28', // crosta cotta dorata
-      D: '#e09a43', // crosta chiara cupola
-      Y: '#ffe484', // mollica gialla soffice interna
-      y: '#e8b648', // ombra mollica interna
-      o: '#c48a2c', // angolo interno fetta
-      p: '#69371e', // pirottino marrone
-      P: '#874c2c', // piega chiara pirottino
-      s: '#472212', // piega scura pirottino
-    };
-    const cutArt = [
-      '....kkkkkkkk....',
-      '..kkCchCCcCCkk..',
-      '.kCchcCCCcCcCCk.',
-      'kDCcCCddCCcdccDk',
-      'kDDddDDkoYyykDDk',
-      'kDddDDdkoYcYykdk',
-      '.kdddddkoyYYykk.',
-      '..kpPspkoYYcyk..',
-      '..kpPspkoYcYYk..',
-      '..kpPspkoYYyYk..',
-      '..kpPspkoYcyYk..',
-      '..kpPspkoYYcYk..',
-      '..kpPspkoYcYYk..',
-      '..kpPspkoYYYyk..',
-      '...kpPskkkkkk...',
-      '....kkkk........'
+  function piatto(x,y,flip=false){
+    const rows=[
+      '.....kkkkk.....',
+      '....kchdhck....',
+      '...kcooyyydk...',
+      '...kpoycyyyk...',
+      '...kpoyyycyk...',
+      '..wkpocyYYykww.',
+      '.wwkpoYYycykwww',
+      'wwskppddddkssww',
+      '.wwwwwwwwwwwww.',
+      '..ggggggggggg..',
+      '...kkkkkkkkk...'
     ];
-    const wholeArt = [
-      '...kkkkkkk...',
-      '.kkCchCCcCkk.',
-      'kCchCccCCcCCk',
-      'kDCcDdCDdCcDk',
-      'kDDdDDDddDDDk',
-      '.kdddddddddk.',
-      '.kpPspPspPsk.',
-      '.kpPspPspPsk.',
-      '.kpPspPspPsk.',
-      '.kpPspPspPsk.',
-      '.kpPspPspPsk.',
-      '..kpPspPspk..',
-      '...kkkkkkk...'
-    ];
-    const art = sliced ? cutArt : wholeArt;
-    const sw = sliced ? 10 : art[0].length - 4;
-    rect(c, gx + 2, gy + art.length, sw, 1, '#170c0b');
-    drawBitmap(c, gx, gy, art, pal);
+    drawBitmap(c,x-7,y,flip?rows.map(r=>[...r].reverse().join('')):rows,
+      {k:OUTLINE,c:'#40182a',h:'#a05726',d:'#bf6c27',p:'#843716',o:'#d89039',
+       y:'#ffd35e',Y:'#fff2a1',w:'#fff4df',s:'#c7b5cb',g:'#f2b34a'});
   }
   drawBaseGift(7,  201, 13, 12, '#a82235', '#d9384e', '#f0cf65');
   if (ballet) {
     drawBaseGift(16, 201, 9, 12, '#236e42', '#39965c', '#e6394e');
     drawBaseGift(29,202,12,11,'#8e345e','#cb648b','#ffca72');
-    rect(c,45,212,18,2,'#2c141f');
-    // Panettone tagliato su un piatto davanti al camino.
-    rect(c,140,229,19,2,'#4e1b30');
-    rect(c,139,227,21,2,'#f1bc64');rect(c,140,226,19,2,'#fff0cc');
-    drawPanettone(142,212,true);
+    // Stesso contorno, ombra e linea di appoggio dei pacchi vicini.
+    rect(c,44,214,16,1,'#170c0b');
+    drawBitmap(c,44,202,[
+      'kkkkkkkkkkkkkkkk',
+      'khhhhgggggghhhhk',
+      'kddddddddddddddk',
+      'koddgdggdgdggodk',
+      'kooddddddddhoodk',
+      'koodgggggggdoodk',
+      'kooodhhhhhdooook',
+      'kooodgygyhdooook',
+      'kooodychygdooook',
+      'kooodgycygdooook',
+      'koooohhhhhoooook',
+      'kooooooggooooook',
+      'kkkkkkkkkkkkkkkk'
+    ],{k:OUTLINE,h:'#a65c29',g:'#ffcf69',o:'#ce8333',d:'#52241c',c:'#341413',y:'#ffb844'});
+    piatto(52,249);
+    piatto(75,249,true);
+    piatto(136,227);
   } else {
     drawBaseGift(18, 204, 10, 10, '#235e8c', '#3b82b8', '#f0e6d2');
     drawBaseGift(39, 200, 12, 13, '#236e42', '#39965c', '#e6394e');
@@ -1854,7 +1833,14 @@ function drawAnimatedTvAndClock(t) {
   px(ctx, 89, 193, colCol);
 
   if(ballet){
-  // 3 micro-LED console sotto la TV
+  // Equalizzatore dello stereo e spie sotto l'orologio.
+  if(state.stereo){
+    rect(ctx,83,200,9,4,'#101426');
+    for(let i=0;i<5;i++){
+      const h=2+Math.round(Math.sin(9*t+i*1.7));
+      rect(ctx,83+i*2,204-h,1,h,state.stereo===3?'#7ceaff':'#ff5381');
+    }
+  }
   const led1 = Math.floor(t * 1.5) % 4 !== 0 ? '#3eff74' : '#13401f';
   const led2 = Math.floor(t * 4.0) % 2 === 0 ? '#ffb833' : '#4a330c';
   px(ctx, 92, 202, led1);

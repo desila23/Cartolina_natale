@@ -7,7 +7,7 @@
   const canvas=get('stage'),start=get('inizio'),gift=get('pacco'),mute=get('audio'),again=get('ripeti');
   const music=get('musica');
   const lei=mode==='lei';
-  const tracks=lei?['audio/lei.wav','audio/rapunzel.mp3','audio/goodbye.mp3']:
+  const tracks=lei?['audio/lei.wav','audio/rapunzel.mp3','audio/goodbye.mp3','audio/la-notte.mp3','audio/il-filo-rosso.mp3']:
     ['audio/lui.wav','audio/pokemon.mp3','audio/bluelock.mp3'];
   const names=lei?['Barbie','Rapunzel','Orso Bear']:['One Piece','Pokémon','Blue Lock'];
   music.src=tracks[0];
@@ -39,7 +39,8 @@
     render.preview(choice.firstChild,i);
     choice.onclick=()=>{
       if(state.game)powerOff();
-      if(state.channel!==i){
+      if(state.channel!==i||state.stereo){
+        state.stereo=null;
         state.channel=i;state.tune=t;
         music.src=tracks[i];enableAudio();
         tv.setAttribute('aria-label','TV · '+name+' · Scegli canale');
@@ -54,9 +55,10 @@
     choices.forEach((item,i)=>item.setAttribute('aria-pressed',String(!state.game&&i===state.channel)));
     menu.showModal();choices[state.channel].focus({preventScroll:true});
   });
-  const consoleButtons=[];
+  const consoleButtons=[],stereoButtons=[];
   let ps5;
   function selectMenu(consoleMode){
+    stereoButtons.forEach(button=>button.hidden=true);
     get('titolo-tv').textContent=consoleMode?'PS5 · Scegli gioco':'Scegli canale';
     choices.forEach(button=>button.hidden=consoleMode);
     consoleButtons.forEach(button=>button.hidden=!consoleMode);
@@ -66,7 +68,36 @@
     ps5.setAttribute('aria-label','Accendi PS5');
     tv.setAttribute('aria-label','TV · '+names[state.channel]+' · Scegli canale');
   }
-  if(!lei){
+  if(lei){
+    const songs=[['Modà','La notte'],['Alfa','Il filo rosso']];
+    zone('stereo','Stereo · Scegli brano',[76,191,28,21],()=>{
+      selectMenu(false);
+      choices.forEach(button=>button.hidden=true);
+      get('titolo-tv').textContent='Stereo · Musica';
+      const selected=state.stereo?state.stereo-names.length:songs.length;
+      stereoButtons.forEach((button,i)=>{
+        button.hidden=false;
+        button.setAttribute('aria-pressed',String(selected===i));
+      });
+      menu.showModal();
+      stereoButtons[selected].focus({preventScroll:true});
+    });
+    [...songs,['TV','Musica del canale']].forEach(([artist,title],i)=>{
+      const btn=document.createElement('button');
+      const track=i<songs.length?names.length+i:null;
+      btn.className='canale brano';btn.id='brano'+i;btn.hidden=true;
+      btn.innerHTML='<i aria-hidden="true"></i><span><small>'+artist+'</small>'+title+'</span><b>In ascolto</b>';
+      btn.onclick=()=>{
+        if((state.stereo||null)!==track){
+          state.stereo=track;
+          music.src=tracks[track??state.channel];
+          enableAudio();
+        }
+        menu.close();
+      };
+      stereoButtons.push(btn);menu.append(btn);
+    });
+  }else{
     const games=[['fifa','FIFA'],['rocket','Rocket League']];
     function playGame(game){
       if(state.game!==game){state.game=game;state.kickoff=t}
@@ -135,7 +166,7 @@
   const shelfLabel=lei?'Assembly Square, Downtown Diner e Parisian Restaurant':'Zoro e Rayquaza';
   zone(lei?'modulari':'statuette','Ingrandisci '+shelfLabel,[119,132,46,26],
     ()=>showDetail(shelfLabel,[0,0,62,32],state.shelf));
-  if(lei)zone('panettone','Ingrandisci il panettone Lindt',[44,198,20,17],
+  if(lei)zone('panettone','Ingrandisci il panettone Lindt',[42,201,20,15],
     ()=>showDetail('Panettone Lindt',[0,0,36,28],state.cake));
   state.layout=(sx,sy,z,world)=>{
     if(detail.open&&crop)magnifier.drawImage(source||world,...crop,0,0,crop[2],crop[3]);

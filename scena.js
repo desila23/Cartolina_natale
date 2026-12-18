@@ -794,7 +794,6 @@ function cartolina(canvas,modo) {
     view.save();view.scale(scale,scale);
     view.drawImage(state.models,(121-sx)*zoom,(135.4-sy)*zoom,42*zoom,24*zoom);
     if(state.game)view.drawImage(state.screen,(79-sx)*zoom,(167-sy)*zoom,18*zoom,14*zoom);
-    if(lei)view.drawImage(state.cake,(45-sx)*zoom,(199-sy)*zoom,18*zoom,14*zoom);
     state.layout?.(sx,sy,zoom,world);
     if(u>6){view.globalAlpha=ease(u,6,6.4);auguri(view,t,true)}
     view.restore();
