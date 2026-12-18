@@ -222,6 +222,24 @@ Object.assign(forme,{
     'k9009k',
     '.kkkk.'
   ],
+  // Peluche originale della cartolina v3.
+  gengar:[
+    '.......kk........',
+    '.kk...k34k....kk.',
+    '.k3k.k3444k..k4k.',
+    '.k34k334444kk45k.',
+    '.k3333444444445k.',
+    '..k34444444445k..',
+    '.k34kRR444RRk45k.',
+    '.k344kRX4XRk445k.',
+    'k344444444444455k',
+    'k454kWWWWWWWk455k',
+    '.kk44kWZWZWk445k.',
+    '..k444kkkkk4455k.',
+    '..k454444444555k.',
+    '..k555kkkkk5555k.',
+    '...kkk....kkkk...'
+  ],
   // Stampa Gengar viola sul petto (Foto 2) e grande sulla schiena (Foto 3).
   gengarFront:[
     '$$$$$$$$$',

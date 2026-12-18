@@ -163,9 +163,9 @@
   detail.onclose=()=>{state.skyStart=null};
   zone('finestra','Ingrandisci la finestra',[62,62,56,92],
     ()=>showDetail('La notte di Natale',[60,62,60,93]));
-  const shelfLabel=lei?'Assembly Square, Downtown Diner e Parisian Restaurant':'Zoro e Rayquaza';
+  const shelfLabel=lei?'Assembly Square, Downtown Diner e Parisian Restaurant':'Zoro e il peluche di Gengar';
   zone(lei?'modulari':'statuette','Ingrandisci '+shelfLabel,[119,132,46,26],
-    ()=>showDetail(shelfLabel,[0,0,62,32],state.shelf));
+    ()=>showDetail(shelfLabel,[0,0,state.shelf.width,state.shelf.height],state.shelf));
   if(lei)zone('panettone','Ingrandisci il panettone Lindt',[42,201,20,15],
     ()=>showDetail('Panettone Lindt',[0,0,36,28],state.cake));
   state.layout=(sx,sy,z,world)=>{
