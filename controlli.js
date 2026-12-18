@@ -53,23 +53,23 @@
     menu.showModal();choices[state.channel].focus({preventScroll:true});
   });
   zone('albero','Cambia luci',[7,101,52,101],()=>state.lights=(state.lights+1)%5);
-  zone('ghirlanda','Suona la campanella',[128,lei?81:107,40,40],ringBell);
+  zone('ghirlanda','Suona la campanella',[128,81,40,40],ringBell);
   zone('quadro','Ingrandisci quadro',[13,57,38,43],()=>dialog.showModal());
   zone('animale',lei?'Accarezza il gatto':'Saluta il cane',null,()=>{
     if(t-state.touch<.38)return;
     state.touch=t;sfx(lei?'gatto':'cane');
   });
   for(let i=0;i<3;i++)zone('calza'+i,'Muovi calza '+(i+1),[123+i*17,158,17,25],()=>state.socks[i]=t);
-  const detail=get('dettaglio'), closeup=detail.querySelector('canvas'), photo=get('scatola');
+  const detail=get('dettaglio'), closeup=detail.querySelector('canvas');
   const magnifier=closeup.getContext('2d');
-  state.boxImage=photo;
   let crop,source;
-  function showDetail(label,region,sky=false){
-    crop=region;source=sky?null:state.shelf;
+  function showDetail(label,region,image=null){
+    crop=region;source=image;
+    const sky=!image;
+    detail.classList.toggle('cake',image===state.cake&&lei);
     detail.setAttribute('aria-label',label);
     detail.classList.toggle('sky',sky);
     if(sky)state.skyStart=t;
-    photo.hidden=!!region;closeup.hidden=!region;
     if(region){
       closeup.width=region[2];closeup.height=region[3];
     }
@@ -79,11 +79,12 @@
   detail.onclick=()=>detail.close();
   detail.onclose=()=>{state.skyStart=null};
   zone('finestra','Ingrandisci la finestra',[62,62,56,92],
-    ()=>showDetail('La notte di Natale',[60,62,60,93],true));
-  if(lei)zone('modulari','Ingrandisci i set LEGO',[118,134,45,24],
-    ()=>showDetail('Assembly Square, Downtown Diner e Parisian Restaurant',[0,0,62,32]));
-  zone('panettone','Ingrandisci il panettone Lindt',[19,194,27,21],
-    ()=>showDetail('Panettone Lindt'));
+    ()=>showDetail('La notte di Natale',[60,62,60,93]));
+  const shelfLabel=lei?'Assembly Square, Downtown Diner e Parisian Restaurant':'Zoro e Rayquaza';
+  zone(lei?'modulari':'statuette','Ingrandisci '+shelfLabel,[119,132,46,26],
+    ()=>showDetail(shelfLabel,[0,0,62,32],state.shelf));
+  if(lei)zone('panettone','Ingrandisci il panettone Lindt',[26,199,19,16],
+    ()=>showDetail('Panettone Lindt',[0,0,36,28],state.cake));
   state.layout=(sx,sy,z,world)=>{
     if(detail.open&&crop)magnifier.drawImage(source||world,...crop,0,0,crop[2],crop[3]);
     const [x,y]=state.pos;

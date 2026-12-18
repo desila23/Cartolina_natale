@@ -786,13 +786,8 @@ function cartolina(canvas,modo) {
     const sx=(180-w)*.482,sy=(320-h)*(.917+(lei?0:.026*ease(u,3.35,5.92)));
     view.drawImage(world,sx,sy,w,h,0,0,canvas.width,canvas.height);
     view.save();view.scale(scale,scale);
-    if(state.models)view.drawImage(state.models,(118-sx)*zoom,(135-sy)*zoom,44*zoom,24*zoom);
-    // La confezione originale resta nitida anche oltre la griglia della stanza.
-    if(state.boxImage?.naturalWidth){
-      view.save();view.imageSmoothingEnabled=true;view.imageSmoothingQuality='high';
-      view.drawImage(state.boxImage,(18-sx)*zoom,(190-sy)*zoom,29*zoom,29*zoom);
-      view.restore();
-    }
+    view.drawImage(state.models,(121-sx)*zoom,(135.4-sy)*zoom,42*zoom,24*zoom);
+    if(lei)view.drawImage(state.cake,(27-sx)*zoom,(199-sy)*zoom,18*zoom,14*zoom);
     state.layout?.(sx,sy,zoom,world);
     if(u>6){view.globalAlpha=ease(u,6,6.4);auguri(view,t,true)}
     view.restore();

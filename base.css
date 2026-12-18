@@ -48,8 +48,8 @@ body[data-modo=lui] #canali{background:#102039}
 #dettaglio canvas{width:min(90vw,540px,calc(190dvh - 166px));height:auto}
 #dettaglio canvas[hidden]{display:none}
 #dettaglio.sky canvas{width:min(90vw,56dvh,calc(64dvh - 58px))}
-#scatola{width:min(90vw,100dvh - 84px,520px);vertical-align:middle}
 @media(prefers-reduced-motion:no-preference){
   #dettaglio[open]{animation:avvicina .24s ease-out}
   @keyframes avvicina{from{transform:scale(.62);opacity:.2}}
 }
+#dettaglio.cake canvas{width:min(72vw,330px,90dvh)}
