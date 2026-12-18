@@ -5,12 +5,37 @@
   const mode=['lei','lui'].includes(scene)?scene:document.body.dataset.modo;
   document.body.dataset.modo=mode;
   const canvas=get('stage'),start=get('inizio'),gift=get('pacco'),mute=get('audio'),again=get('ripeti');
-  const music=get('musica');
+  const tvAudio=get('musica');
+  let music=tvAudio;
   const lei=mode==='lei';
   const tracks=lei?['audio/lei.wav','audio/rapunzel.mp3','audio/goodbye.mp3','audio/la-notte.mp3','audio/il-filo-rosso.mp3']:
     ['audio/lui.wav','audio/pokemon.mp3','audio/bluelock.mp3'];
   const names=lei?['Barbie','Rapunzel','Orso Bear']:['One Piece','Pokémon','Blue Lock'];
-  music.src=tracks[0];
+  tvAudio.src=tracks[0];
+  const stereoAudio=[];
+  function prepareStereo(){
+    if(!lei||stereoAudio.length)return;
+    for(const src of tracks.slice(names.length)){
+      const player=new Audio();
+      player.loop=true;
+      player.preload='auto';
+      player.src=src.startsWith('data:')?src:src+'?v=21';
+      stereoAudio.push(player);
+    }
+  }
+  function changeMusic(index){
+    music.pause();
+    music.volume=1;
+    if(index<names.length){
+      music=tvAudio;
+      music.src=tracks[index];
+    }else{
+      music=stereoAudio[index-names.length];
+      music.currentTime=0;
+    }
+    music.muted=muted;
+    enableAudio();
+  }
   const render=cartolina(canvas,mode);
   const chiudiCopertina=animaCopertina(canvas,mode);
   let t=0,nextFrame=0,last=null,opened=null,playing=false,muted=false,ac;
@@ -42,7 +67,7 @@
       if(state.channel!==i||state.stereo){
         state.stereo=null;
         state.channel=i;state.tune=t;
-        music.src=tracks[i];enableAudio();
+        changeMusic(i);
         tv.setAttribute('aria-label','TV · '+name+' · Scegli canale');
       }
       menu.close();
@@ -90,8 +115,7 @@
       btn.onclick=()=>{
         if((state.stereo||null)!==track){
           state.stereo=track;
-          music.src=tracks[track??state.channel];
-          enableAudio();
+          changeMusic(track??state.channel);
         }
         menu.close();
       };
@@ -181,7 +205,8 @@
   };
   function enableAudio(){
     if(muted)return;
-    music.play().catch(err=>{if(err.name!=='AbortError'&&!document.hidden&&!music.ended&&music.paused)setMuted(true)});
+    const player=music;
+    player.play().catch(err=>{if(player===music&&err.name!=='AbortError'&&!document.hidden&&!music.ended&&music.paused)setMuted(true)});
     try{
       const AC=window.AudioContext||window.webkitAudioContext;
       if(!ac&&AC)ac=new AC();
@@ -246,7 +271,7 @@
   function begin(){
     if(playing)return;
     chiudiCopertina();start.hidden=true;gift.hidden=false;mute.hidden=false;
-    playing=true;enableAudio();render(t);resume();
+    playing=true;enableAudio();render(t);resume();prepareStereo();
   }
   function unwrap(){
     if(!playing||opened!==null||t<.45)return;
