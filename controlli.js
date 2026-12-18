@@ -12,30 +12,99 @@
     ['audio/lui.wav','audio/pokemon.mp3','audio/bluelock.mp3'];
   const names=lei?['Barbie','Rapunzel','Orso Bear']:['One Piece','Pokémon','Blue Lock'];
   tvAudio.src=tracks[0];
-  const stereoAudio=[];
+  // Carica i primi fotogrammi MP3 separatamente per non aspettare tutto il brano.
+  const songsAudio=[];
+  let stereoGain,stereoRun;
   function prepareStereo(){
-    if(!lei||stereoAudio.length)return;
+    if(!lei||songsAudio.length)return;
+    if(ac){
+      stereoGain=ac.createGain();
+      stereoGain.connect(ac.destination);
+    }
     for(const src of tracks.slice(names.length)){
-      const player=new Audio();
-      player.loop=true;
-      player.preload='auto';
-      player.src=src.startsWith('data:')?src:src+'?v=21';
-      stereoAudio.push(player);
+      const embedded=src.startsWith('data:');
+      const url=embedded?src:src+'?v=21';
+      const song={url};
+      songsAudio.push(song);
+      if(!ac||(!embedded&&location.protocol==='file:'))continue;
+      // Circa 10 secondi. Anche il file offline usa gli stessi campioni iniziali.
+      const size=240000;
+      const head=embedded?url.slice(0,url.indexOf(',')+1+size/3*4):url;
+      song.intro=fetch(head,embedded?{}:{headers:{Range:'bytes=0-'+(size-1)}})
+        .then(async response=>{
+          if(!response.ok)throw Error('Intro MP3');
+          const data=await response.arrayBuffer();
+          if(!embedded&&response.status===200)song.data=data;
+          return ac.decodeAudioData(data.slice(0,size));
+        }).catch(()=>null);
+    }
+  }
+  function stopStereo(){
+    if(!stereoRun)return;
+    stereoRun.abort.abort();
+    for(const node of stereoRun.nodes){node.stop();node.disconnect()}
+    stereoRun=null;
+    stereoGain.gain.value=1;
+  }
+  function playNative(song,offset=0){
+    music=tvAudio;
+    music.src=song.url;
+    music.currentTime=offset;
+    music.muted=muted;
+    if(!document.hidden)enableAudio();
+  }
+  async function startStereo(song){
+    if(!song.intro)return playNative(song);
+    const run={nodes:[],abort:new AbortController()};
+    stereoRun=run;
+    const target=ac.currentTime+.50-(ac.outputLatency||0);
+    const intro=await song.intro;
+    if(stereoRun!==run)return;
+    if(!intro){stopStereo();playNative(song);return}
+    // Individua la prima nota sul PCM decodificato dal dispositivo (-35 dB).
+    const samples=intro.getChannelData(0);
+    const first=samples.findIndex(v=>Math.abs(v)>.01778);
+    const onset=first<0 ? .31 : first/intro.sampleRate;
+    const origin=Math.max(target-onset,ac.currentTime+.01-onset);
+    function schedule(buffer,when,offset,loop){
+      const node=ac.createBufferSource();
+      node.buffer=buffer;node.loop=loop;node.connect(stereoGain);
+      node.start(when,offset);run.nodes.push(node);
+      return node;
+    }
+    const start=Math.max(origin,ac.currentTime+.01);
+    const lead=schedule(intro,start,Math.min(onset,start-origin),false);
+    try{
+      const data=song.data||await fetch(song.url,{signal:run.abort.signal}).then(r=>r.arrayBuffer());
+      if(stereoRun!==run)return;
+      const full=await ac.decodeAudioData(data);
+      if(stereoRun!==run)return;
+      // Passa al brano completo sullo stesso campione, prima della fine dell'anteprima.
+      const position=Math.max(2,ac.currentTime+.1-origin);
+      const handoff=Math.min(position,intro.duration-.1);
+      const when=Math.max(ac.currentTime+.02,origin+handoff);
+      lead.stop(when);
+      schedule(full,when,handoff,true);
+    }catch{
+      if(stereoRun!==run)return;
+      stopStereo();
+      playNative(song,Math.max(0,ac.currentTime-origin));
     }
   }
   function changeMusic(index){
-    music.pause();
-    music.volume=1;
-    if(index<names.length){
-      music=tvAudio;
-      music.src=tracks[index];
-    }else{
-      music=stereoAudio[index-names.length];
-      music.currentTime=0;
+    stopStereo();
+    music.pause();music.volume=1;
+    if(index>=names.length){
+      if(!muted)ac?.resume().catch(()=>{});
+      startStereo(songsAudio[index-names.length]);
+      return;
     }
+    music=tvAudio;
+    music.src=tracks[index];
     music.muted=muted;
     enableAudio();
   }
+
   const render=cartolina(canvas,mode);
   const chiudiCopertina=animaCopertina(canvas,mode);
   let t=0,nextFrame=0,last=null,opened=null,playing=false,muted=false,ac;
@@ -206,7 +275,7 @@
   function enableAudio(){
     if(muted)return;
     const player=music;
-    player.play().catch(err=>{if(player===music&&err.name!=='AbortError'&&!document.hidden&&!music.ended&&music.paused)setMuted(true)});
+    if(!stereoRun)player.play().catch(err=>{if(player===music&&err.name!=='AbortError'&&!document.hidden&&!music.ended&&music.paused)setMuted(true)});
     try{
       const AC=window.AudioContext||window.webkitAudioContext;
       if(!ac&&AC)ac=new AC();
@@ -241,6 +310,7 @@
     mute.setAttribute('aria-pressed',String(!muted));
     mute.setAttribute('aria-label',muted?'Attiva audio':'Disattiva audio');
     music.muted=muted;
+    if(stereoGain)stereoGain.gain.value=muted?0:1;
     if(muted){music.volume=1;bellSource?.stop();music.pause();ac?.suspend().catch(()=>{})}
     else enableAudio();
   }
@@ -255,7 +325,11 @@
       t+=Math.min(.15,dt/1000);
       // Lascia spazio al tintinnio e riporta il brano al volume normale.
       const age=t-state.ring;
-      if(!muted&&age>=0&&age<1.3)music.volume=.48+.52*ease(age,.35,1.12);
+      if(!muted&&age>=0&&age<1.3){
+        const level=.48+.52*ease(age,.35,1.12);
+        if(stereoRun)stereoGain.gain.value=level;
+        else music.volume=level;
+      }
       cues(mode,prev,t,opened,sfx);
       render(t,opened);
       if(opened!==null&&t-opened>5.8)again.hidden=false;
@@ -284,7 +358,8 @@
     if(!playing||again.hidden)return;
     t=0;last=null;opened=null;
     again.hidden=true;gift.hidden=false;
-    music.volume=1;state.socks=[];state.ring=state.touch=-Infinity;state.tune=0;state.kickoff=0;music.currentTime=0;
+    music.volume=1;state.socks=[];state.ring=state.touch=-Infinity;state.tune=0;state.kickoff=0;
+    if(state.stereo)changeMusic(state.stereo);else music.currentTime=0;
     enableAudio();render(t);
   }
   start.addEventListener('click',begin);
