@@ -41,3 +41,15 @@ body[data-modo=lui] #canali{background:#102039}
 #canali .canale[aria-pressed=true],#canali button:hover{border-color:var(--accent);background:#ffffff0d}
 #canali button:focus-visible{outline-offset:2px}
 #didascalia{white-space:pre-line;text-wrap:balance}
+
+#dettaglio{padding:0;border:3px solid #ffd58a;background:#201323;border-radius:6px;max-width:94vw;max-height:calc(100dvh - 84px);overflow:visible}
+#dettaglio::backdrop{background:#0d0612ce;backdrop-filter:blur(4px)}
+#dettaglio button{right:0;top:-36px;width:32px;height:32px;background:#1a1025df;border:1px solid #ffdc93;font:bold 22px monospace;border-radius:5px}
+#dettaglio canvas{width:min(90vw,540px,calc(190dvh - 166px));height:auto}
+#dettaglio canvas[hidden]{display:none}
+#dettaglio.sky canvas{width:min(90vw,56dvh,calc(64dvh - 58px))}
+#scatola{width:min(90vw,100dvh - 84px,520px);vertical-align:middle}
+@media(prefers-reduced-motion:no-preference){
+  #dettaglio[open]{animation:avvicina .24s ease-out}
+  @keyframes avvicina{from{transform:scale(.62);opacity:.2}}
+}

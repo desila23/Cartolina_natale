@@ -404,26 +404,108 @@ for (let i = 0; i < 14; i++) {
 // =====================================================================
 // 1. SFONDO STATICO DELLA STANZA (drawRoomBackground)
 // =====================================================================
-function quadro(c){
-  if(ballet){
-    // Scarpette appese per i nastri dentro una cornice dorata.
-    rect(c,14,59,35,39,OUTLINE);
-    rect(c,15,60,33,37,'#ba7442');rect(c,16,61,31,35,'#ffd57f');
-    rect(c,17,62,29,33,'#64254c');rect(c,18,63,27,31,'#36173c');
-    for(const d of [-1,1]){
-      const x=31+5*d;
-      line(c,31,66,x+2*d,76,'#ed85a4');line(c,x+2*d,76,x,78,'#ffd4c7');
-      line(c,31,66,x-d,77,'#f6b6ce');
-      for(let j=0;j<13;j++){
-        const w=j===0||j===12?2:3, k=x+Math.round(d*(j-5)*.24);
-        rect(c,k-w,77+j,2*w+1,1,'#c54b83');rect(c,k-w+1,77+j,2*w-1,1,'#f68ab7');
-        if(j<7)rect(c,k-1,77+j,3,1,'#87315e');
-        if(j===2||j===5)rect(c,k-2,77+j,5,1,'#ffc4cf');
-        if(j>6&&j<12)px(c,k-2,77+j,'#fff0d3');
+function ballerina(c){
+  rect(c,13,57,38,43,OUTLINE);
+  rect(c,14,58,36,41,'#c58148');
+  strokeRect1px(c,15,59,34,39,'#ffde8a');
+  rect(c,16,60,32,37,'#501739');
+  rect(c,18,61,28,34,'#301633');
+  for(const [x,y] of [[15,59],[48,59],[15,97],[48,97],[20,65],[43,86],[23,91],[39,63]])
+    drawLightCluster(c,x,y,'#fff4bf','#ffa856',2);
+  const pink='#ff8fbf',satin='#ffe1f1',shade='#ba3c77';
+  // Chignon, nastro e ritratto di MOSCA.
+  rect(c,28,62,8,2,colori.a);rect(c,29,61,6,2,colori.A);
+  rect(c,30,61,2,1,'#e28e64');
+  rect(c,27,63,10,2,pink);
+  drawBitmap(c,21,64,forme.lei,colori);
+  for(const x of [25,33]){
+    rect(c,x,70,3,1,colori.k);px(c,x+1,69,colori.k);
+    rect(c,x,72,2,1,pink);
+  }
+  rect(c,26,74,10,2,colori.S);rect(c,28,76,6,2,colori.S);
+  rect(c,30,74,3,1,shade);
+  // Braccio in alto, gamba piegata e scarpetta sulla punta.
+  for(const [x,y,a,b] of [[28,78,21,81],[35,78,42,76],[42,76,44,69],[30,86,30,93],[33,86,38,88],[38,88,31,91]]){
+    line(c,x,y,a,b,colori.s);line(c,x,y-1,a,b-1,colori.S);
+  }
+  rect(c,29,92,2,4,pink);rect(c,30,92,1,3,satin);
+  rect(c,31,90,3,2,pink);
+  drawBitmap(c,22,77,[
+    '.....wpp...ppw.....','......pwwpwwp......','......dppwppd......',
+    '.......dpppd.......','......wwgggww......','....wppwwpwwppw....',
+    '..wppwwppwppwwppw..','.ppwwppwwpwwppwwpp.','wwppwwppwwwppwwppww',
+    '.ddppddppdppddppdd.'
+  ],{w:satin,p:pink,d:shade,g:'#ffd670'});
+}
+
+function modulari(c){
+  const cream='#fff1cc',grey='#a8aab1',navy='#183457',glass='#1a1829',brick='#c2623a',gold='#ffd25d';
+  function facade(x,y,w,col,trim){
+    rect(c,x,y,w,156-y,col);
+    rect(c,x+w-1,y,1,156-y,'#493338');
+    for(let i=0;i<w-1;i+=2)px(c,x+i,y-1,trim);
+    for(let h of [y,144,150]){
+      rect(c,x,h,w-1,1,trim);
+      for(let j=x+1;j<x+w-2;j+=3){
+        rect(c,j,h+1,2,h===150?5:4,glass);
+        rect(c,j,h+2,1,2,h===150?gold:'#7392b0');
       }
     }
-    drawBitmap(c,27,64,['pp.....pp','pprrgrrpp','pp.....pp'],{p:'#ff76a0',r:'#bd3d6c',g:'#fff6b8'});
-    for(const [x,y] of [[15,60],[15,95],[46,60],[46,95],[32,86],[40,69],[21,71]])drawLightCluster(c,x,y,'#fff8d9','#ffb764',2);
+  }
+  // Assembly Square, tre facciate, torre e fontana.
+  facade(119,138,8,'#7289a6',cream);
+  facade(127,138,9,'#817d81',grey);
+  facade(136,138,9,brick,cream);
+  rect(c,127,136,9,2,glass);
+  for(let i=0;i<5;i++)rect(c,138-Math.floor(i/2),133+i,1+2*Math.floor(i/2),1,navy);
+  px(c,138,132,cream);rect(c,137,138,3,12,cream);
+  for(let j=139;j<150;j+=4)rect(c,138,j,1,3,navy);
+  for(let i=0;i<7;i++){
+    rect(c,119+i,150,1,2,i%2?gold:cream);
+    rect(c,128+i,150,1,2,i%2?'#bc1950':cream);
+  }
+  rect(c,140,150,5,2,navy);px(c,142,150,gold);
+  rect(c,130,153,1,3,'#98ecff');rect(c,128,154,5,1,'#52bfe7');
+  // Downtown Diner, torre turchese, insegna rosa e cabriolet.
+  facade(146,139,14,'#daa96b',cream);
+  rect(c,155,136,5,18,'#2cbab8');rect(c,156,135,3,18,cream);
+  rect(c,157,137,1,15,navy);
+  rect(c,145,149,14,2,cream);rect(c,145,150,14,1,'#28cbc5');
+  rect(c,144,143,17,6,'#492347');
+  drawBitmap(c,144,143,[
+    'pp..p.p.p.ppp.pp.',
+    'p.p.p.ppp.p...p.p',
+    'p.p.p.ppp.pp..pp.',
+    'p.p.p.p.p.p...p.p',
+    'pp..p.p.p.ppp.p.p'
+  ],{p:'#ff78bc'});
+  rect(c,145,154,9,2,'#ff82b4');rect(c,147,153,4,1,'#f4e6ed');
+  px(c,146,155,glass);px(c,152,155,glass);
+  // Parisian Restaurant, mansarda blu, abbaini, rampicanti e scala.
+  facade(161,139,15,'#878555',cream);
+  rect(c,161,134,14,5,navy);
+  for(let x of [161,174])rect(c,x,132,2,8,grey);
+  for(let x of [163,167,171]){
+    rect(c,x,136,3,3,cream);px(c,x+1,135,cream);rect(c,x+1,137,1,2,glass);
+    px(c,x,143,'#ff5b91');px(c,x+1,143,'#6eb949');
+  }
+  rect(c,161,148,8,2,'#277340');
+  for(let i=0;i<7;i++)px(c,161+i,148+i%3,'#7dc844');
+  for(let i=0;i<4;i++)rect(c,173+i,155-i,3,1,'#985336');
+  rect(c,169,149,5,2,'#922637');rect(c,170,148,3,1,'#dc414a');
+  rect(c,119,156,59,1,grey);
+}
+
+function joyCon(c,x,y,right){
+  const rows=['.aaaa.','ahhhha','ahkkha','ahkgha','ahhhha','ahwhha','awhwwa','ahwhha','ahhhha','.aaaa.'];
+  drawBitmap(c,x,y,right?rows.slice().reverse():rows,
+    {k:'#100e18',h:'#363443',g:'#9995a1',w:'#eeece8',a:right?'#ff6339':'#26dfff'});
+}
+
+
+function quadro(c){
+  if(ballet){
+    ballerina(c);
   }else{
     // Manifesto da ricercato con il ritratto di JJ.
     const ink='#552820',papier='#dfae69';
@@ -442,7 +524,7 @@ function quadro(c){
 }
 function decorazioni(c){
   const oro='#ffcb6b',bianco='#fff2ca';
-  const bows=ballet?[[148,142],[27,132],[41,145],[22,166],[44,181],[29,193],[66,113],[113,113]]:[];
+  const bows=ballet?[[148,116],[27,132],[41,145],[22,166],[44,181],[29,193],[66,113],[113,113]]:[];
   for(const [x,y] of bows){
     drawBitmap(c,x-4,y-2,['pp.....pp','pplp.plpp','lpppgpppl','pp.r.r.pp','..r...r..','.pl...lp.'],
       {p:'#ff74a1',r:'#b02c63',l:'#ffd0db',g:oro});
@@ -467,6 +549,8 @@ function decorazioni(c){
     for(const [x,y] of [[26,133],[40,150],[26,170],[43,187]]){
       drawBitmap(c,x-3,y-3,['..ggg..','..g.g..','...g...','.ggggg.','...g...','g..g..g','.ggggg.','...g...'],{g:'#ffca66'});
     }
+    joyCon(c,29,229,false);
+    joyCon(c,130,257,true);
     // Rotta ricamata tra la rosa dei venti e la croce sulla mappa.
     for(let j=0;j<92;j++){
       if(j%6>=3)continue;
@@ -895,11 +979,25 @@ function drawStaticTvAndCabinet(c) {
   rect(c, 81, 195, 17, 1, '#2a2f3a');
   rect(c, 81, 190, 17, 5, '#06120b');
 
+  if(!ballet){
+    // Switch 2 nel dock, logo bicolore e numero 2.
+    drawBitmap(c,81,198,[
+      '.hhhhhhhhhhhhhhh.',
+      'hccccccccccccccch',
+      'bcccwwwcwccwwwccb',
+      'bcccwkwcwwcccwccb',
+      'bcccwcwcwkwwwwccb',
+      'bcccwwwcwwcwccccb',
+      'bgcccccccccwwwccb',
+      '.bbbbbbbbbbbbbbb.'
+    ],{h:'#696d78',c:'#2a2e3a',b:'#11111c',k:'#060716',w:'#faf7e9',g:'#60ff76'});
+  }else{
   // Mini console / VCR nello scomparto inferiore (x = 82..97, y = 199..204)
   rect(c, 82, 199, 16, 6, '#262a33');
   rect(c, 82, 199, 16, 1, '#434857');
   rect(c, 83, 201, 7, 2, '#14161c');
 
+  }
   // --- TV CRT COMPATTA + ANTENNA A V (x = 76..103, y = 164..183) ---
   line(c, 88, 163, 81, 157, OUTLINE);
   line(c, 91, 163, 98, 157, OUTLINE);
@@ -1065,6 +1163,8 @@ function drawStaticFireplace(c) {
   rect(c, 119, 159, 58, 2, '#693923');
   rect(c, 119, 161, 58, 1, '#452316');
 
+  c.save();
+  if(ballet)c.translate(0,-26);
   // --- GHIRLANDA ROTONDA SOPRA LA MENSOLA (centro 148, 127) ---
   const wrW = 37, wrH = 37, wrOX = 130, wrOY = 109;
   const wrMask = new Uint8Array(wrW * wrH);
@@ -1126,6 +1226,23 @@ function drawStaticFireplace(c) {
     '...kkkkk...'
   ],{k:'#100e1a',r:'#ff263a',d:'#b51429',w:'#fffdf3',s:'#a4b8d7'});
 
+  c.restore();
+  if(ballet){
+    // Conserva l'intera mensola per lo zoom. In stanza resta nel campo della camera.
+    const models=document.createElement('canvas');
+    models.width=62;models.height=32;
+    const mc=models.getContext('2d');
+    mc.translate(-118,-128);
+    modulari(mc);
+    state.models=models;
+    const shelf=document.createElement('canvas');
+    shelf.width=62;shelf.height=32;
+    const sc=shelf.getContext('2d');
+    sc.drawImage(c.canvas,118,128,62,32,0,0,62,32);
+    sc.drawImage(models,0,0);
+    state.shelf=shelf;
+  }
+  else{
   // --- 3 CANDELE SULLA MENSOLA (appoggiate a y = 157) ---
   // Candela 1 (sx alta: cera 126..127, y = 149..155)
   rect(c, 125, 149, 1, 7, OUTLINE);
@@ -1160,6 +1277,7 @@ function drawStaticFireplace(c) {
   rect(c, 167, 156, 4, 1, '#e0b044');
   rect(c, 167, 157, 4, 1, '#a67422');
 
+  }
   // --- FESTONE ORIZZONTALE SOTTO LA MENSOLA (y = 161..164) ---
   for (let x = 121; x <= 174; x++) {
     const sag = Math.round(Math.abs(Math.sin((x - 121) * 0.17)) * 2);
@@ -1399,8 +1517,7 @@ function drawStaticChristmasTree(c) {
   }
   drawBaseGift(7,  201, 13, 12, '#a82235', '#d9384e', '#f0cf65');
   if (ballet) {
-    drawPanettone(19, 201, false);
-    drawBaseGift(34, 200, 11, 13, '#236e42', '#39965c', '#e6394e');
+    drawBaseGift(26, 199, 11, 13, '#236e42', '#39965c', '#e6394e');
     drawPanettone(46, 198, true);
   } else {
     drawBaseGift(18, 204, 10, 10, '#235e8c', '#3b82b8', '#f0e6d2');
@@ -1426,7 +1543,7 @@ function drawAmbientAnimations(t) {
   calze(ctx,t);
   const age=t-(state.ring??-Infinity);
   const offset=age<1?Math.round(3*Math.sin(age*20)*Math.exp(-2*age)):0;
-  drawBitmap(ctx,144+offset,123,[
+  drawBitmap(ctx,144+offset,ballet?97:123,[
     '...kkk...','..kgwgk..','.kgwggdk.','.kgwggdk.','kggggggdk','kwwgggggk','kkkkkkkkk','...kgk...'
   ],{k:OUTLINE,g:'#ffbf31',w:'#fff4b6',d:'#cd682d'});
   drawAnimatedLights(t);
@@ -1461,16 +1578,20 @@ function drawAnimatedWindow(t) {
   }
 
   // Stella cadente diagonale nel cielo superiore (y < 116) ogni 11s
-  const shootCycle = t % 11;
-  if (shootCycle < 0.85) {
-    const u = shootCycle / 0.85;
+  const shootCycle = state.skyStart==null?t%11:(t-state.skyStart+10.25)%11;
+  if (shootCycle < 1.25) {
+    const u = shootCycle / 1.25;
     const hx = 73 + u * 33;
     const hy = 70 + u * 26;
     if (hy < 116) {
       setWinPx(Math.round(hx), Math.round(hy), '#ffffff');
     }
-    const trailCols = ['#d9ecff', '#9ec2eb', '#6185b8', '#3a5685'];
-    for (let k = 1; k <= 4; k++) {
+    for(const d of [-1,1]){
+      setWinPx(Math.round(hx)+d,Math.round(hy),'#ffe289');
+      setWinPx(Math.round(hx),Math.round(hy)+d,'#fff2bb');
+    }
+    const trailCols=['#fffad1','#ffe682','#ffd36c','#ed9d59','#bd7067','#875988','#595184','#3a4571'];
+    for (let k = 1; k <= trailCols.length; k++) {
       const tx = Math.round(hx - k * 1.15);
       const ty = Math.round(hy - k * 0.9);
       if (ty < 116) {
@@ -1663,6 +1784,7 @@ function drawAnimatedTvAndClock(t) {
   px(ctx, 89, 191, colCol);
   px(ctx, 89, 193, colCol);
 
+  if(ballet){
   // 3 micro-LED console sotto la TV
   const led1 = Math.floor(t * 1.5) % 4 !== 0 ? '#3eff74' : '#13401f';
   const led2 = Math.floor(t * 4.0) % 2 === 0 ? '#ffb833' : '#4a330c';
@@ -1670,6 +1792,7 @@ function drawAnimatedTvAndClock(t) {
   px(ctx, 94, 202, led2);
   px(ctx, 96, 202, '#ff3b4e');
 
+  }
   // Schermo TV CRT 18x14 px (x = 79..96, y = 167..180)
   const sx = 79, sy = 167, sw = 18, sh = 14;
   if(state.channel)programma(ctx,ballet,state.channel,t-state.tune);
@@ -1758,6 +1881,7 @@ function drawAnimatedFireplaceAndCandles(t) {
     }
   }
 
+  if(ballet)return;
   // 3 fiammelle candele sulla mensola
   const candles = [
     { x: 126, y: 148, ph: 0.0 },
@@ -1913,7 +2037,7 @@ const BK_DY = new Int8Array([-3, -2, -2, -2, -1, -1, -1, -1, -1, 0, 0, 0, 0, 0, 
 const BK_W = new Uint8Array([1, 1, 2, 1, 1, 3, 5, 3, 1, 1, 2, 4, 6, 2, 6, 4, 2, 1, 1, 3, 5, 3, 1, 1, 2, 1, 1]);
 
 {
-  const candleLights = [
+  const candleLights = ballet?[]:[
     { x: 126, y: 147 },
     { x: 131, y: 150 },
     { x: 168, y: 148 }
