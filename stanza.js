@@ -498,7 +498,7 @@ function dualSense(c,x,y){
 }
 
 function statuette(c){
-  // Due basi separate, pietra scura e supporto trasparente.
+  // Base in pietra della statuetta di Zoro.
   const k='#100e1a',steel='#aeb5cc',white='#ffefdb',jade='#128350',lime='#46e986',red='#f04047';
   function bar(x,y,a,b,w,col){
     const steps=Math.max(1,Math.abs(a-x),Math.abs(b-y));
@@ -506,8 +506,6 @@ function statuette(c){
   }
   rect(c,2,27,27,2,k);rect(c,4,26,22,2,'#464056');
   for(const x of [4,10,14,21])rect(c,x,26,3,1,'#807076');
-  rect(c,36,27,21,2,'#76829a');rect(c,38,26,17,2,'#d7e2ee');
-  bar(46,27,49,20,2,'#9bbed2');bar(46,26,49,20,1,white);
   // Zoro, affondo, mantello e tre katane.
   const tunic='#175449',skin='#e3935b';
   bar(16,18,8,21,5,k);bar(8,21,12,25,4,k);
@@ -535,31 +533,11 @@ function statuette(c){
   for(const [x,y] of [[4,18],[11,12],[17,5]]){
     rect(c,x-1,y-1,2,3,'#a76427');px(c,x,y-1,'#ffcf65');
   }
-  // Rayquaza avvolto a spirale, pinne bordate di rosso e anelli dorati.
-  function body(points,w){
-    for(const [width,col] of [[w+2,'#123632'],[w,jade],[1,lime]]){
-      for(let i=1;i<points.length;i++){
-        const [x,y]=points[i-1],[a,b]=points[i];
-        bar(x,y,a,b,width,col);
-      }
-    }
-  }
-  const fin=(x,y)=>drawBitmap(c,x,y,['.rrrr.','rggggr','rggggr','.rrrr.'],{r:red,g:'#16a668'});
-  fin(51,9);fin(51,14);fin(39,14);
-  body([[59,18],[59,13],[56,12],[49,13],[42,16],[39,20],[42,22],[48,20]],3);
-  body([[36,8],[42,8],[47,11],[49,16],[47,20],[44,21]],4);
-  fin(42,19);
-  for(const [x,y] of [[42,8],[49,14],[54,12],[40,20]]){
-    px(c,x-1,y,'#ffc946');px(c,x,y-1,'#ffe68a');px(c,x+1,y,'#ffb527');
-  }
-  bar(45,11,47,5,2,jade);bar(47,5,44,4,2,lime);
-  bar(45,10,40,13,2,jade);bar(40,13,35,12,2,lime);
-  bar(36,7,38,1,1,lime);bar(32,7,41,7,1,lime);
-  drawBitmap(c,32,6,[
-    '...gggggg','..ghhhgg.','hhgykgg..','.ggggdd..','.gwrwwr..',
-    '..rpppr..','...rprr..','....rr...'
-  ],{k,g:jade,h:lime,y:'#ffd843',d:'#143829',w:white,r:red,p:'#ff8f94'});
-  bar(59,15,58,20,1,red);
+  // Zoro usa pixel doppi, il peluche della v3 pixel tripli.
+  c.save();
+  c.setTransform(3,0,0,3,66,13);
+  drawBitmap(c,0,0,forme.gengar,colori);
+  c.restore();
 }
 
 function scatolaLindt(){
@@ -1327,18 +1305,20 @@ function drawStaticFireplace(c) {
   {
     // Conserva l'intera mensola per lo zoom. In stanza resta nel campo della camera.
     const models=document.createElement('canvas');
-    models.width=62;models.height=32;
+    const scale=ballet?1:2;
+    models.width=62*scale;models.height=32*scale;
     const mc=models.getContext('2d');
     if(ballet){
       mc.translate(-118,-128);
       modulari(mc);
       state.cake=scatolaLindt();
-    }else statuette(mc);
+    }else{mc.scale(scale,scale);statuette(mc)}
     state.models=models;
     const shelf=document.createElement('canvas');
-    shelf.width=62;shelf.height=32;
+    shelf.width=models.width;shelf.height=models.height;
     const sc=shelf.getContext('2d');
-    sc.drawImage(c.canvas,118,128,62,32,0,0,62,32);
+    sc.imageSmoothingEnabled=false;
+    sc.drawImage(c.canvas,118,128,62,32,0,0,shelf.width,shelf.height);
     sc.drawImage(models,0,0);
     state.shelf=shelf;
   }
