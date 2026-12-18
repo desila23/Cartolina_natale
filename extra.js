@@ -6,8 +6,8 @@ function programma(ctx,lei,canale,t){
   const b=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(R(x),R(y),w,h)};
   const p=(x,y,c)=>b(x,y,1,1,c);
   const oro='#ffbe50',bianco='#fff5cf',nero='#151330';
-  if(canale===3){
-    // Canale di Natale (comune a lei e lui): slitta di Babbo Natale e Rudolph sopra il villaggio innevato.
+  if(canale===0){
+    // Canale di Natale (CH 01, comune a lei e lui): slitta di Babbo Natale e Rudolph sopra il villaggio innevato.
     b(0,0,18,10,'#0d1942');b(0,5,18,5,'#192d63');
     b(1,1,3,3,bianco);p(1,1,'#0d1942');p(3,3,'#ffe599');
     for(let i=0;i<6;i++)p((i*5+R(t*2))%18,(i*3+R(t*3))%11,'#d8eeff');
@@ -28,7 +28,7 @@ function programma(ctx,lei,canale,t){
   }else if(lei){
     b(0,0,18,14,'#29195a');b(0,6,18,4,'#814786');b(0,10,18,4,'#314496');
     for(let i=0;i<7;i++)b((i*7+R(t*3))%18,10+i%4,2,1,'#a479ca');
-    if(canale===1){
+    if(canale===2){
       // Lanterne sul lago, con i riflessi sull'acqua.
       for(let i=0;i<8;i++){
         const x=(i*7+1)%18,y=10-(i*5+t*(1+i%3*.4))%13;
@@ -38,7 +38,7 @@ function programma(ctx,lei,canale,t){
       const x=5+2*sin(t);
       b(x,10,8,1,nero);b(x+1,11,6,1,nero);
       b(x+2,8,2,2,nero);b(x+5,8,2,2,oro);
-    }else if(canale===2){
+    }else if(canale===3){
 
       // Un orsetto saluta la luna. Il muso resta leggibile anche sul CRT.
       ctx.translate(18,0);ctx.scale(-1,1);
@@ -66,7 +66,7 @@ function programma(ctx,lei,canale,t){
     }
     ------------------------------------------------------------------ */
   }else{
-    if(canale===1){
+    if(canale===2){
       // Una creatura elettrica salta dall'erba durante una tempesta.
       b(0,0,18,14,'#3570ba');b(0,8,18,6,'#408457');
       for(let i=0;i<6;i++)b((i*7-R(t*6)%18+18)%18,9+i%4,3,1,'#b4df5e');
@@ -77,7 +77,7 @@ function programma(ctx,lei,canale,t){
       p(7,y-2,nero);p(10,y-2,nero);
       p(7,y+2,nero);p(10,y+2,nero);b(8,y+3,2,1,'#eb504d');
       if(y<3)for(let i=0;i<10;i++)for(const d of [-1,1])b(8+d*(6+i%3),i,2,1,bianco);
-    }else if(canale===2){
+    }else if(canale===3){
       const u=t%2;
       b(0,0,18,14,'#123779');b(0,9,18,5,'#269583');
       for(let i=0;i<4;i++)b(i*5,1,3,1,'#69dfff');

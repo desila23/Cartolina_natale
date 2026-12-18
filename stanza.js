@@ -1844,9 +1844,9 @@ function drawAnimatedTvAndClock(t) {
     }
   }
   if(state.game)ctx.drawImage(state.screen,sx,sy,sw,sh);
-  else if(state.channel)programma(ctx,ballet,state.channel,t-state.tune);
-  else if(ballet)drawTvBarbiePrincesses(t,sx,sy,sw,sh);
-  else drawTvMare(t,sx,sy,sw,sh);
+  else if(state.channel===1&&ballet)drawTvBarbiePrincesses(t,sx,sy,sw,sh);
+  else if(state.channel===1)drawTvMare(t,sx,sy,sw,sh);
+  else programma(ctx,ballet,state.channel,t-(state.tune||0));
 
   // Riflesso vetro 2px in alto a sinistra (scanline applicate in drawLightingAndDitherOverlay)
   px(ctx, sx + 1, sy + 1, '#9eb4cf');
@@ -2460,9 +2460,9 @@ return {
   },
   preview(target,i){
     ctx.save();
-    if(i)programma(ctx,ballet,i,.68);
-    else if(ballet)drawTvBarbiePrincesses(1,79,167,18,14);
-    else drawTvMare(1,79,167,18,14);
+    if(i===1&&ballet)drawTvBarbiePrincesses(1,79,167,18,14);
+    else if(i===1)drawTvMare(1,79,167,18,14);
+    else programma(ctx,ballet,i,.68);
     ctx.restore();
     target.getContext('2d').drawImage(canvas,79,167,18,14,0,0,18,14);
   },

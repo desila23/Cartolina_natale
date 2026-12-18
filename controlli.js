@@ -20,26 +20,26 @@
    *   -> Nuovo canale TV per `lui`: aggiungi 'audio/nome.mp3' IN FONDO alla lista di `lui`.
    * Nota: non mettere commenti con parentesi quadre dentro `tracks` per Strumenti/offline.cjs.
    * ========================================================================= */
-  const tracks=lei?['audio/lei.wav','audio/rapunzel.mp3','audio/goodbye.mp3','audio/natale.mp3','audio/per-dimenticare.mp3','audio/la-notte.mp3','audio/bruciasse-il-cielo.mp3','audio/il-giro-del-mondo.mp3','audio/veleno.mp3']:
-    ['audio/lui.wav','audio/pokemon.mp3','audio/bluelock.mp3','audio/natale.mp3'];
+  const tracks=lei?['audio/natale.mp3','audio/lei.wav','audio/rapunzel.mp3','audio/goodbye.mp3','audio/per-dimenticare.mp3','audio/la-notte.mp3','audio/bruciasse-il-cielo.mp3','audio/il-giro-del-mondo.mp3','audio/veleno.mp3']:
+    ['audio/natale.mp3','audio/lui.wav','audio/pokemon.mp3','audio/bluelock.mp3'];
   const names=lei?[
-    'Barbie',
+    'Natale',
+    'Barbie e le 12 Principesse danzanti',
     'Rapunzel',
     'Orso Bear',
-    'Natale',
     /* --- COPIA E DECOMMENTA PER AGGIUNGERE UN CANALE TV (lei.html) ---
     'Nome Canale',
     // Ricorda:
     // 1) Inserisci 'audio/nome-canale.mp3' in `tracks` di `lei` PRIMA dei brani dello stereo
-    //    (es. subito dopo 'audio/natale.mp3', nella stessa posizione di questo nome).
+    //    (es. subito dopo 'audio/goodbye.mp3', nella stessa posizione di questo nome).
     // 2) Aggiungi l'animazione del canale in Natale/extra.js dentro programma()
     //    con `else if(canale===4){ ... }` (0=CH 01, 1=CH 02, 2=CH 03, 3=CH 04, 4=CH 05...).
     ------------------------------------------------------------------ */
   ]:[
+    'Natale',
     'One Piece',
     'Pokémon',
     'Blue Lock',
-    'Natale',
     /* --- COPIA E DECOMMENTA PER AGGIUNGERE UN CANALE TV (lui.html) ---
     'Nome Canale',
     // Ricorda:
@@ -48,7 +48,7 @@
     //    con `else if(canale===4){ ... }` (0=CH 01, 1=CH 02, 2=CH 03, 3=CH 04, 4=CH 05...).
     ------------------------------------------------------------------ */
   ];
-  tvAudio.src=tracks[0];
+  tvAudio.src=tracks[0].startsWith('data:')?tracks[0]:tracks[0]+'?v=29';
   // Carica i primi fotogrammi MP3 separatamente per non aspettare tutto il brano.
   const songsAudio=[];
   let stereoGain,stereoRun;
@@ -137,7 +137,8 @@
       return;
     }
     music=tvAudio;
-    music.src=tracks[index];
+    const trackSrc=tracks[index];
+    music.src=trackSrc.startsWith('data:')?trackSrc:trackSrc+'?v=29';
     music.muted=muted;
     enableAudio();
   }
@@ -182,6 +183,10 @@
     return choice;
   });
   const tv=zone('tv','TV · '+names[0]+' · Scegli canale',[68,155,40,36],()=>{
+    if(state.game){
+      showDetail('Partita in corso',[0,0,54,42],state.screen);
+      return;
+    }
     selectMenu(false);
     choices.forEach((item,i)=>item.setAttribute('aria-pressed',String(!state.game&&i===state.channel)));
     menu.showModal();choices[state.channel].focus({preventScroll:true});
@@ -258,7 +263,7 @@
     function playGame(game){
       if(state.game!==game){state.game=game;state.kickoff=t}
       ps5.setAttribute('aria-label','PS5 · Scegli gioco');
-      tv.setAttribute('aria-label','TV · '+games.find(pair=>pair[0]===game)[1]+' · Scegli canale');
+      tv.setAttribute('aria-label','TV · '+games.find(pair=>pair[0]===game)[1]+' · Ingrandisci partita');
       render(t,opened);
     }
     function consoleButton(id,label,action){
@@ -274,7 +279,6 @@
       btn.innerHTML='<canvas width="54" height="42"></canvas><span><small>0'+(i+1)+'</small>'+label+'</span><b>In gioco</b>';
       partita(btn.firstChild,id,i?3.5:2.4);
     });
-    consoleButton('partita-intera','Ingrandisci partita',()=>showDetail('Partita in corso',[0,0,54,42],state.screen));
     consoleButton('spegni','Spegni PS5',()=>{powerOff();sfx('clic');render(t,opened)});
     ps5=zone('ps5','Accendi PS5',[76,191,28,21],()=>{
       if(!state.game){sfx('accensione');playGame('fifa')}
