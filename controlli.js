@@ -242,6 +242,9 @@
     const games=[
       ['fifa','FIFA'],
       ['rocket','Rocket League'],
+      ['hollow','Hollow Knight'],
+      ['minecraft','Minecraft'],
+      ['r6','Rainbow Six Siege'],
       /* --- COPIA E DECOMMENTA PER AGGIUNGERE UN GIOCO ALLA PS5 (lui.html) ---
       ['id-gioco','Nome del Gioco'],
       // Ricorda:
