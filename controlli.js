@@ -20,7 +20,7 @@
    *   -> Nuovo canale TV per `lui`: aggiungi 'audio/nome.mp3' IN FONDO alla lista di `lui`.
    * Nota: non mettere commenti con parentesi quadre dentro `tracks` per Strumenti/offline.cjs.
    * ========================================================================= */
-  const tracks=lei?['audio/lei.wav','audio/rapunzel.mp3','audio/goodbye.mp3','audio/per-dimenticare.mp3','audio/il-filo-rosso.mp3','audio/bruciasse-il-cielo.mp3']:
+  const tracks=lei?['audio/lei.wav','audio/rapunzel.mp3','audio/goodbye.mp3','audio/per-dimenticare.mp3','audio/la-notte.mp3','audio/bruciasse-il-cielo.mp3','audio/il-giro-del-mondo.mp3','audio/veleno.mp3']:
     ['audio/lui.wav','audio/pokemon.mp3','audio/bluelock.mp3'];
   const names=lei?[
     'Barbie',
@@ -58,7 +58,7 @@
     }
     for(const src of tracks.slice(names.length)){
       const embedded=src.startsWith('data:');
-      const url=embedded?src:src+'?v=24';
+      const url=embedded?src:src+'?v=25';
       const song={url};
       songsAudio.push(song);
       if(!ac||(!embedded&&location.protocol==='file:'))continue;
@@ -200,8 +200,10 @@
   if(lei){
     const songs=[
       ['Zero Assoluto','Per dimenticare'],
-      ['Alfa','Il filo rosso'],
+      ['Modà','La notte'],
       ['Blanco','Bruciasse il cielo'],
+      ['Alfa ft. Yanomi','Il giro del mondo'],
+      ['Tananai','Veleno'],
       /* --- COPIA E DECOMMENTA PER AGGIUNGERE UNA CANZONE ALLO STEREO (lei.html) ---
       ['Nome Artista','Titolo Canzone'],
       // Ricorda:

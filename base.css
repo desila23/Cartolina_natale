@@ -60,5 +60,7 @@ body[data-modo=lui] #canali{background:#102039}
 .brano i{width:34px;height:34px;flex:none;border-radius:50%;background:radial-gradient(circle,#1e0e1e 8%,#7ceaff 9% 27%,#111422 28% 42%,#353448 43% 48%,#151628 49% 63%,#39384e 64%);border:1px solid #676176}
 #brano1 i{filter:hue-rotate(148deg)}
 #brano2:not(.brano-tv) i{filter:hue-rotate(210deg)}
+#brano3:not(.brano-tv) i{filter:hue-rotate(85deg)}
+#brano4:not(.brano-tv) i{filter:hue-rotate(290deg)}
 .brano-tv i{border-radius:4px;height:25px;border:3px solid #9c7058;background:repeating-linear-gradient(#462768 0 2px,#bc6995 2px 3px)}
 .brano b{max-width:62px;text-align:right}
