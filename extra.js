@@ -50,12 +50,12 @@ function programma(ctx,lei,canale,t){
       for(const x of [12,15])b(x,moon+2,1,t%3<.15?1:2,nero);
       p(11,moon+4,'#ffb194');p(16,moon+4,'#ffb194');
       p(12,moon+4,nero);p(15,moon+4,nero);b(13,moon+5,2,1,nero);
-      const blue='#288afa',sky='#78eaff',paw=8+R(sin(5*t));
-      b(2,11,6,3,blue);b(3,12,4,2,sky);
-      b(7,10,2,2,blue);b(8,paw,2,12-paw,blue);b(8,paw,2,1,sky);
-      for(const x of [1,6]){b(x,4,3,3,blue);p(x+1,5,sky)}
-      b(1,6,8,5,blue);b(2,5,6,7,blue);b(2,6,6,1,sky);
-      p(3,7,nero);p(7,7,nero);b(4,8,4,3,sky);b(5,8,2,1,nero);p(5,10,nero);
+      const fur='#a86434',tan='#e3b27d',paw=8+R(sin(5*t));
+      b(2,11,6,3,fur);b(3,12,4,2,tan);
+      b(7,10,2,2,fur);b(8,paw,2,12-paw,fur);b(8,paw,2,1,tan);
+      for(const x of [1,6]){b(x,4,3,3,fur);p(x+1,5,tan)}
+      b(1,6,8,5,fur);b(2,5,6,7,fur);b(2,6,6,1,tan);
+      p(3,7,nero);p(7,7,nero);b(4,8,4,3,tan);b(5,8,2,1,nero);p(5,10,nero);
     }
     /* --- COPIA E DECOMMENTA PER AGGIUNGERE UN CANALE TV (lei.html) ---
     else if(canale===4){ // 4 = CH 05, 5 = CH 06, ecc. (stesso indice in `names` di controlli.js)

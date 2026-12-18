@@ -48,7 +48,7 @@
     //    con `else if(canale===4){ ... }` (0=CH 01, 1=CH 02, 2=CH 03, 3=CH 04, 4=CH 05...).
     ------------------------------------------------------------------ */
   ];
-  tvAudio.src=tracks[0].startsWith('data:')?tracks[0]:tracks[0]+'?v=29';
+  tvAudio.src=tracks[0].startsWith('data:')?tracks[0]:tracks[0]+'?v=31';
   // Carica i primi fotogrammi MP3 separatamente per non aspettare tutto il brano.
   const songsAudio=[];
   let stereoGain,stereoRun;
@@ -138,7 +138,7 @@
     }
     music=tvAudio;
     const trackSrc=tracks[index];
-    music.src=trackSrc.startsWith('data:')?trackSrc:trackSrc+'?v=29';
+    music.src=trackSrc.startsWith('data:')?trackSrc:trackSrc+'?v=31';
     music.muted=muted;
     enableAudio();
   }
