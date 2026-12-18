@@ -6,7 +6,26 @@ function programma(ctx,lei,canale,t){
   const b=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(R(x),R(y),w,h)};
   const p=(x,y,c)=>b(x,y,1,1,c);
   const oro='#ffbe50',bianco='#fff5cf',nero='#151330';
-  if(lei){
+  if(canale===3){
+    // Canale di Natale (comune a lei e lui): slitta di Babbo Natale e Rudolph sopra il villaggio innevato.
+    b(0,0,18,10,'#0d1942');b(0,5,18,5,'#192d63');
+    b(1,1,3,3,bianco);p(1,1,'#0d1942');p(3,3,'#ffe599');
+    for(let i=0;i<6;i++)p((i*5+R(t*2))%18,(i*3+R(t*3))%11,'#d8eeff');
+    b(0,11,18,3,'#e6f2ff');b(0,10,18,1,'#ffffff');
+    // Casetta innevata a sinistra e alberello illuminato a destra.
+    b(1,9,5,1,'#d93848');b(2,8,3,1,'#ffffff');b(1,10,5,3,'#9c5d3c');b(2,11,2,1,oro);
+    p(15,7,oro);p(15,8,'#268c54');b(14,9,3,1,'#268c54');b(13,10,5,2,'#1e7545');p(15,12,'#6e4326');
+    p(14,10,sin(t*5)>0?'#ff3b52':oro);p(16,11,sin(t*5+2)>0?oro:'#78eaff');
+    // Slitta di Babbo Natale con Rudolph che vola nel cielo stellato.
+    const sx=((R(t*4.5)+11)%28)-10,sy=4+R(sin(t*3)*.7);
+    p(sx-2,sy+2,oro);p(sx-4,sy+1+(R(t*6)%2),bianco);
+    b(sx,sy+3,5,1,oro);b(sx+1,sy+1,4,2,'#e63244');
+    b(sx+2,sy,2,1,'#e63244');p(sx+3,sy,bianco);p(sx+1,sy,'#c47b3b');
+    p(sx+5,sy+2,oro);
+    b(sx+6,sy+1,3,2,'#9e6234');p(sx+6,sy+3,'#754420');p(sx+8,sy+3,'#754420');
+    p(sx+8,sy,'#9e6234');p(sx+7,sy-1,'#c78c52');
+    p(sx+9,sy+1,sin(t*10)>-.3?'#ff2b44':'#ff9aa8');
+  }else if(lei){
     b(0,0,18,14,'#29195a');b(0,6,18,4,'#814786');b(0,10,18,4,'#314496');
     for(let i=0;i<7;i++)b((i*7+R(t*3))%18,10+i%4,2,1,'#a479ca');
     if(canale===1){
@@ -39,7 +58,7 @@ function programma(ctx,lei,canale,t){
       p(3,7,nero);p(7,7,nero);b(4,8,4,3,sky);b(5,8,2,1,nero);p(5,10,nero);
     }
     /* --- COPIA E DECOMMENTA PER AGGIUNGERE UN CANALE TV (lei.html) ---
-    else if(canale===3){ // 3 = CH 04, 4 = CH 05, ecc. (stesso indice in `names` di controlli.js)
+    else if(canale===4){ // 4 = CH 05, 5 = CH 06, ecc. (stesso indice in `names` di controlli.js)
       // Schermo TV 18x14 px. Usa b(x, y, w, h, '#colore') per rettangoli e p(x, y, '#colore') per pixel.
       // `t` è il tempo in secondi (utile per animazioni con sin(t)).
       b(0,0,18,14,'#29195a'); // sfondo
@@ -71,7 +90,7 @@ function programma(ctx,lei,canale,t){
       if(u>.84)for(let i=0;i<10;i++)p(x+1+sin(i*4)*10*(u-.84),y+1+Math.cos(i*4)*10*(u-.84),bianco);
     }
     /* --- COPIA E DECOMMENTA PER AGGIUNGERE UN CANALE TV (lui.html) ---
-    else if(canale===3){ // 3 = CH 04, 4 = CH 05, ecc. (stesso indice in `names` di controlli.js)
+    else if(canale===4){ // 4 = CH 05, 5 = CH 06, ecc. (stesso indice in `names` di controlli.js)
       // Schermo TV 18x14 px. Usa b(x, y, w, h, '#colore') per rettangoli e p(x, y, '#colore') per pixel.
       // `t` è il tempo in secondi (utile per animazioni con sin(t)).
       b(0,0,18,14,'#123779'); // sfondo

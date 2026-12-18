@@ -20,30 +20,32 @@
    *   -> Nuovo canale TV per `lui`: aggiungi 'audio/nome.mp3' IN FONDO alla lista di `lui`.
    * Nota: non mettere commenti con parentesi quadre dentro `tracks` per Strumenti/offline.cjs.
    * ========================================================================= */
-  const tracks=lei?['audio/lei.wav','audio/rapunzel.mp3','audio/goodbye.mp3','audio/per-dimenticare.mp3','audio/la-notte.mp3','audio/bruciasse-il-cielo.mp3','audio/il-giro-del-mondo.mp3','audio/veleno.mp3']:
-    ['audio/lui.wav','audio/pokemon.mp3','audio/bluelock.mp3'];
+  const tracks=lei?['audio/lei.wav','audio/rapunzel.mp3','audio/goodbye.mp3','audio/natale.mp3','audio/per-dimenticare.mp3','audio/la-notte.mp3','audio/bruciasse-il-cielo.mp3','audio/il-giro-del-mondo.mp3','audio/veleno.mp3']:
+    ['audio/lui.wav','audio/pokemon.mp3','audio/bluelock.mp3','audio/natale.mp3'];
   const names=lei?[
     'Barbie',
     'Rapunzel',
     'Orso Bear',
+    'Natale',
     /* --- COPIA E DECOMMENTA PER AGGIUNGERE UN CANALE TV (lei.html) ---
     'Nome Canale',
     // Ricorda:
     // 1) Inserisci 'audio/nome-canale.mp3' in `tracks` di `lei` PRIMA dei brani dello stereo
-    //    (es. subito dopo 'audio/goodbye.mp3', nella stessa posizione di questo nome).
+    //    (es. subito dopo 'audio/natale.mp3', nella stessa posizione di questo nome).
     // 2) Aggiungi l'animazione del canale in Natale/extra.js dentro programma()
-    //    con `else if(canale===3){ ... }` (0=CH 01, 1=CH 02, 2=CH 03, 3=CH 04...).
+    //    con `else if(canale===4){ ... }` (0=CH 01, 1=CH 02, 2=CH 03, 3=CH 04, 4=CH 05...).
     ------------------------------------------------------------------ */
   ]:[
     'One Piece',
     'Pokémon',
     'Blue Lock',
+    'Natale',
     /* --- COPIA E DECOMMENTA PER AGGIUNGERE UN CANALE TV (lui.html) ---
     'Nome Canale',
     // Ricorda:
     // 1) Aggiungi 'audio/nome-canale.mp3' in fondo a `tracks` di `lui`.
     // 2) Aggiungi l'animazione del canale in Natale/extra.js dentro programma()
-    //    con `else if(canale===3){ ... }` (0=CH 01, 1=CH 02, 2=CH 03, 3=CH 04...).
+    //    con `else if(canale===4){ ... }` (0=CH 01, 1=CH 02, 2=CH 03, 3=CH 04, 4=CH 05...).
     ------------------------------------------------------------------ */
   ];
   tvAudio.src=tracks[0];
