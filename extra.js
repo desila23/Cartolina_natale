@@ -19,7 +19,7 @@ function programma(ctx,lei,canale,t){
       const x=5+2*sin(t);
       b(x,10,8,1,nero);b(x+1,11,6,1,nero);
       b(x+2,8,2,2,nero);b(x+5,8,2,2,oro);
-    }else{
+    }else if(canale===2){
 
       // Un orsetto saluta la luna. Il muso resta leggibile anche sul CRT.
       ctx.translate(18,0);ctx.scale(-1,1);
@@ -38,28 +38,46 @@ function programma(ctx,lei,canale,t){
       b(1,6,8,5,blue);b(2,5,6,7,blue);b(2,6,6,1,sky);
       p(3,7,nero);p(7,7,nero);b(4,8,4,3,sky);b(5,8,2,1,nero);p(5,10,nero);
     }
-  }else if(canale===1){
-    // Una creatura elettrica salta dall'erba durante una tempesta.
-    b(0,0,18,14,'#3570ba');b(0,8,18,6,'#408457');
-    for(let i=0;i<6;i++)b((i*7-R(t*6)%18+18)%18,9+i%4,3,1,'#b4df5e');
-    const y=6-4*Math.abs(sin(t*3));
-    b(5,11,8,1,nero);
-    b(6,y,6,5,oro);b(5,y+1,8,3,'#ffec53');
-    b(7,y-2,1,3,oro);b(10,y-2,1,3,oro);
-    p(7,y-2,nero);p(10,y-2,nero);
-    p(7,y+2,nero);p(10,y+2,nero);b(8,y+3,2,1,'#eb504d');
-    if(y<3)for(let i=0;i<10;i++)for(const d of [-1,1])b(8+d*(6+i%3),i,2,1,bianco);
+    /* --- COPIA E DECOMMENTA PER AGGIUNGERE UN CANALE TV (lei.html) ---
+    else if(canale===3){ // 3 = CH 04, 4 = CH 05, ecc. (stesso indice in `names` di controlli.js)
+      // Schermo TV 18x14 px. Usa b(x, y, w, h, '#colore') per rettangoli e p(x, y, '#colore') per pixel.
+      // `t` è il tempo in secondi (utile per animazioni con sin(t)).
+      b(0,0,18,14,'#29195a'); // sfondo
+      b(6+R(3*sin(t*2)),5,6,4,oro); // elemento animato di esempio
+    }
+    ------------------------------------------------------------------ */
   }else{
-    const u=t%2;
-    b(0,0,18,14,'#123779');b(0,9,18,5,'#269583');
-    for(let i=0;i<4;i++)b(i*5,1,3,1,'#69dfff');
-    b(8,3,10,1,bianco);b(8,4,1,6,bianco);b(17,4,1,6,bianco);
-    for(let i=10;i<17;i+=2)b(i,4,1,5,'#4276a7');
-    b(2,4,2,2,nero);b(1,6,3,4,'#37aaff');b(1,10,1,3,nero);
-    b(3,10,3,1,nero);b(5,9,2,1,bianco);
-    const f=ease(u,.3,.85),x=6+8*f,y=9-4*f-2*sin(f*PI);
-    b(x-4,y+1,5,1,'#61deff');b(x,y,3,3,bianco);p(x+1,y+1,nero);
-    if(u>.84)for(let i=0;i<10;i++)p(x+1+sin(i*4)*10*(u-.84),y+1+Math.cos(i*4)*10*(u-.84),bianco);
+    if(canale===1){
+      // Una creatura elettrica salta dall'erba durante una tempesta.
+      b(0,0,18,14,'#3570ba');b(0,8,18,6,'#408457');
+      for(let i=0;i<6;i++)b((i*7-R(t*6)%18+18)%18,9+i%4,3,1,'#b4df5e');
+      const y=6-4*Math.abs(sin(t*3));
+      b(5,11,8,1,nero);
+      b(6,y,6,5,oro);b(5,y+1,8,3,'#ffec53');
+      b(7,y-2,1,3,oro);b(10,y-2,1,3,oro);
+      p(7,y-2,nero);p(10,y-2,nero);
+      p(7,y+2,nero);p(10,y+2,nero);b(8,y+3,2,1,'#eb504d');
+      if(y<3)for(let i=0;i<10;i++)for(const d of [-1,1])b(8+d*(6+i%3),i,2,1,bianco);
+    }else if(canale===2){
+      const u=t%2;
+      b(0,0,18,14,'#123779');b(0,9,18,5,'#269583');
+      for(let i=0;i<4;i++)b(i*5,1,3,1,'#69dfff');
+      b(8,3,10,1,bianco);b(8,4,1,6,bianco);b(17,4,1,6,bianco);
+      for(let i=10;i<17;i+=2)b(i,4,1,5,'#4276a7');
+      b(2,4,2,2,nero);b(1,6,3,4,'#37aaff');b(1,10,1,3,nero);
+      b(3,10,3,1,nero);b(5,9,2,1,bianco);
+      const f=ease(u,.3,.85),x=6+8*f,y=9-4*f-2*sin(f*PI);
+      b(x-4,y+1,5,1,'#61deff');b(x,y,3,3,bianco);p(x+1,y+1,nero);
+      if(u>.84)for(let i=0;i<10;i++)p(x+1+sin(i*4)*10*(u-.84),y+1+Math.cos(i*4)*10*(u-.84),bianco);
+    }
+    /* --- COPIA E DECOMMENTA PER AGGIUNGERE UN CANALE TV (lui.html) ---
+    else if(canale===3){ // 3 = CH 04, 4 = CH 05, ecc. (stesso indice in `names` di controlli.js)
+      // Schermo TV 18x14 px. Usa b(x, y, w, h, '#colore') per rettangoli e p(x, y, '#colore') per pixel.
+      // `t` è il tempo in secondi (utile per animazioni con sin(t)).
+      b(0,0,18,14,'#123779'); // sfondo
+      b(6+R(3*sin(t*2)),5,6,4,oro); // elemento animato di esempio
+    }
+    ------------------------------------------------------------------ */
   }
   ctx.restore();
 }
@@ -186,7 +204,7 @@ function partita(screen,game,seconds){
     player(16+6*rush,30-5*sin(t),other,3);
     const [x,y]=path([[0,16,21],[1.2,19,22],[2.1,27,33],[3,32,34],[4.4,40,13,4],[5.3,42,13],[5.9,37,21],[6.45,52,18,2],[8.1,52,19]]);
     box(x-1,y-1,3,3,white);dot(x,y,ink);
-  }else{
+  }else if(game==='rocket'){
     // Arena notturna, due macchine e un tiro in volo.
     box(0,0,54,42,'#101735');
     for(let j=0;j<4;j++)for(let i=0;i<18;i++)box(i*3+j%2,3+j*2,2,1,sin(i*j+4*t)>.7?'#d9e7ff':'#495caa');
@@ -212,6 +230,14 @@ function partita(screen,game,seconds){
     box(x-3,y-2,7,5,white);box(x-2,y-3,5,7,white);
     box(x-1,y-1,3,3,'#273b60');dot(x+2*sin(6*t),y+2*Math.cos(6*t),ink);
   }
+  /* --- COPIA E DECOMMENTA PER AGGIUNGERE UN GIOCO ALLA PS5 (lui.html) ---
+  else if(game==='id-gioco'){ // Stesso id inserito nell'array `games` in controlli.js
+    // Schermo PS5 54x42 px. Usa box(x, y, w, h, '#colore') e dot(x, y, '#colore').
+    // `t` va da 0 a 8 secondi in loop (dopo t>6.45 appare la scritta GOAL; se non la vuoi, racchiudila in if(game==='fifa'||game==='rocket')).
+    box(0,0,54,42,'#14182e'); // sfondo
+    box(20+R(10*sin(t*2)),18,14,6,team); // elemento animato di esempio
+  }
+  ------------------------------------------------------------------------ */
   if(t>6.45){
     for(let i=0;i<26;i++){
       const radius=(t-6.45)*(9+i%9);

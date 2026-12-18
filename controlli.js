@@ -8,9 +8,44 @@
   const tvAudio=get('musica');
   let music=tvAudio;
   const lei=mode==='lei';
-  const tracks=lei?['audio/lei.wav','audio/rapunzel.mp3','audio/goodbye.mp3','audio/la-notte.mp3','audio/il-filo-rosso.mp3']:
+  /* =========================================================================
+   * TRACCE AUDIO (TV + STEREO)
+   * Regole per i file audio:
+   * - Copia il file .mp3 in Natale/audio/ usando solo lettere, numeri e trattini (es. mio-brano.mp3).
+   * - Per `lei`: i primi N elementi sono i canali TV (stesso ordine di `names`),
+   *   gli elementi successivi sono le canzoni dello stereo (stesso ordine di `songs`).
+   *   -> Nuovo canale TV per `lei`: inserisci 'audio/nome.mp3' PRIMA delle canzoni dello stereo.
+   *   -> Nuova canzone stereo per `lei`: aggiungi 'audio/nome.mp3' IN FONDO alla lista di `lei`.
+   * - Per `lui`: tutti gli elementi sono i canali TV (stesso ordine di `names`).
+   *   -> Nuovo canale TV per `lui`: aggiungi 'audio/nome.mp3' IN FONDO alla lista di `lui`.
+   * Nota: non mettere commenti con parentesi quadre dentro `tracks` per Strumenti/offline.cjs.
+   * ========================================================================= */
+  const tracks=lei?['audio/lei.wav','audio/rapunzel.mp3','audio/goodbye.mp3','audio/per-dimenticare.mp3','audio/il-filo-rosso.mp3','audio/bruciasse-il-cielo.mp3']:
     ['audio/lui.wav','audio/pokemon.mp3','audio/bluelock.mp3'];
-  const names=lei?['Barbie','Rapunzel','Orso Bear']:['One Piece','Pokémon','Blue Lock'];
+  const names=lei?[
+    'Barbie',
+    'Rapunzel',
+    'Orso Bear',
+    /* --- COPIA E DECOMMENTA PER AGGIUNGERE UN CANALE TV (lei.html) ---
+    'Nome Canale',
+    // Ricorda:
+    // 1) Inserisci 'audio/nome-canale.mp3' in `tracks` di `lei` PRIMA dei brani dello stereo
+    //    (es. subito dopo 'audio/goodbye.mp3', nella stessa posizione di questo nome).
+    // 2) Aggiungi l'animazione del canale in Natale/extra.js dentro programma()
+    //    con `else if(canale===3){ ... }` (0=CH 01, 1=CH 02, 2=CH 03, 3=CH 04...).
+    ------------------------------------------------------------------ */
+  ]:[
+    'One Piece',
+    'Pokémon',
+    'Blue Lock',
+    /* --- COPIA E DECOMMENTA PER AGGIUNGERE UN CANALE TV (lui.html) ---
+    'Nome Canale',
+    // Ricorda:
+    // 1) Aggiungi 'audio/nome-canale.mp3' in fondo a `tracks` di `lui`.
+    // 2) Aggiungi l'animazione del canale in Natale/extra.js dentro programma()
+    //    con `else if(canale===3){ ... }` (0=CH 01, 1=CH 02, 2=CH 03, 3=CH 04...).
+    ------------------------------------------------------------------ */
+  ];
   tvAudio.src=tracks[0];
   // Carica i primi fotogrammi MP3 separatamente per non aspettare tutto il brano.
   const songsAudio=[];
@@ -23,7 +58,7 @@
     }
     for(const src of tracks.slice(names.length)){
       const embedded=src.startsWith('data:');
-      const url=embedded?src:src+'?v=21';
+      const url=embedded?src:src+'?v=24';
       const song={url};
       songsAudio.push(song);
       if(!ac||(!embedded&&location.protocol==='file:'))continue;
@@ -163,7 +198,18 @@
     tv.setAttribute('aria-label','TV · '+names[state.channel]+' · Scegli canale');
   }
   if(lei){
-    const songs=[['Modà','La notte'],['Alfa','Il filo rosso']];
+    const songs=[
+      ['Zero Assoluto','Per dimenticare'],
+      ['Alfa','Il filo rosso'],
+      ['Blanco','Bruciasse il cielo'],
+      /* --- COPIA E DECOMMENTA PER AGGIUNGERE UNA CANZONE ALLO STEREO (lei.html) ---
+      ['Nome Artista','Titolo Canzone'],
+      // Ricorda:
+      // 1) Copia il file .mp3 in Natale/audio/ (solo lettere, numeri e trattini, es. titolo-canzone.mp3).
+      // 2) Aggiungi 'audio/titolo-canzone.mp3' IN FONDO all'array `tracks` di `lei` (in cima a questo file)
+      //    nello stesso ordine in cui appare qui.
+      ----------------------------------------------------------------------------- */
+    ];
     zone('stereo','Stereo · Scegli brano',[76,191,28,21],()=>{
       selectMenu(false);
       choices.forEach(button=>button.hidden=true);
@@ -179,7 +225,7 @@
     [...songs,['TV','Musica del canale']].forEach(([artist,title],i)=>{
       const btn=document.createElement('button');
       const track=i<songs.length?names.length+i:null;
-      btn.className='canale brano';btn.id='brano'+i;btn.hidden=true;
+      btn.className='canale brano'+(track===null?' brano-tv':'');btn.id='brano'+i;btn.hidden=true;
       btn.innerHTML='<i aria-hidden="true"></i><span><small>'+artist+'</small>'+title+'</span><b>In ascolto</b>';
       btn.onclick=()=>{
         if((state.stereo||null)!==track){
@@ -191,7 +237,17 @@
       stereoButtons.push(btn);menu.append(btn);
     });
   }else{
-    const games=[['fifa','FIFA'],['rocket','Rocket League']];
+    const games=[
+      ['fifa','FIFA'],
+      ['rocket','Rocket League'],
+      /* --- COPIA E DECOMMENTA PER AGGIUNGERE UN GIOCO ALLA PS5 (lui.html) ---
+      ['id-gioco','Nome del Gioco'],
+      // Ricorda:
+      // 1) Usa un id breve senza spazi (es. 'mario' o 'cod').
+      // 2) Aggiungi la grafica animata in Natale/extra.js dentro partita()
+      //    usando lo stesso id: `else if(game==='id-gioco'){ ... }`.
+      ------------------------------------------------------------------------ */
+    ];
     function playGame(game){
       if(state.game!==game){state.game=game;state.kickoff=t}
       ps5.setAttribute('aria-label','PS5 · Scegli gioco');
