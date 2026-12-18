@@ -357,28 +357,6 @@ for (let i = 0; i < 42; i++) {
   });
 }
 
-// 9 micro-scintille dorate sopra le 3 candele della mensola
-const CANDLE_SPARKS = [];
-{
-  const candleAnchors = [
-    { x: 126, y: 147 },
-    { x: 131, y: 150 },
-    { x: 168, y: 148 }
-  ];
-  for (let i = 0; i < 9; i++) {
-    const anchor = candleAnchors[i % 3];
-    const slot = Math.floor(i / 3);
-    CANDLE_SPARKS.push({
-      cx: anchor.x,
-      cy: anchor.y,
-      life: 1.1 + hash2(i, 99) * 0.6,
-      phase: slot * 0.52 + hash2(i, 55) * 0.4,
-      sway: 0.6 + hash2(i, 77) * 0.9,
-      freq: 3.8 + hash2(i, 33) * 2.2
-    });
-  }
-}
-
 // 14 luccichii intermittenti dentro le fronde dell'albero e sulla stella
 const TREE_SPARKLES = [];
 for (let i = 0; i < 14; i++) {
@@ -424,18 +402,33 @@ function ballerina(c){
   }
   rect(c,26,74,10,2,colori.S);rect(c,28,76,6,2,colori.S);
   rect(c,30,74,3,1,shade);
-  // Braccio in alto, gamba piegata e scarpetta sulla punta.
-  for(const [x,y,a,b] of [[28,78,21,81],[35,78,42,76],[42,76,44,69],[30,86,30,93],[33,86,38,88],[38,88,31,91]]){
-    line(c,x,y,a,b,colori.s);line(c,x,y-1,a,b-1,colori.S);
+  // Mezzo busto, scollo a cuore, corpetto di raso e tulle bianco.
+  rect(c,29,77,5,4,colori.S);
+  rect(c,27,79,9,3,colori.S);rect(c,29,82,5,1,colori.s);
+  for(const d of [-1,1]){
+    for(let i=0;i<5;i++)rect(c,30+d*(6+i),79+i,3,7,colori.S);
+    rect(c,30+d*10,86,3,9,colori.S);
+    rect(c,30+d*5,78,2,7,satin);
   }
-  rect(c,29,92,2,4,pink);rect(c,30,92,1,3,satin);
-  rect(c,31,90,3,2,pink);
-  drawBitmap(c,22,77,[
-    '.....wpp...ppw.....','......pwwpwwp......','......dppwppd......',
-    '.......dpppd.......','......wwgggww......','....wppwwpwwppw....',
-    '..wppwwppwppwwppw..','.ppwwppwwpwwppwwpp.','wwppwwppwwwppwwppww',
-    '.ddppddppdppddppdd.'
-  ],{w:satin,p:pink,d:shade,g:'#ffd670'});
+  drawBitmap(c,19,79,[
+    '.......ww.......ww.......',
+    '......www.......www......',
+    '.....wwwww.....wwwww.....',
+    '....hswwwww...wwwwwsh....',
+    '.....shwwwwwwwwwwwhs.....',
+    '......shwwwpwpwwwhs......',
+    '......shwwwwwwwwwhs......',
+    '.......shwwwwwwwhs.......',
+    '.......shwwwwwwwhs.......',
+    '.......swwwwwwwwws.......',
+    '......hpppppgppppph......',
+    '.....wwwhwwwwwwwhwww.....',
+    '...wwwhwwwhwwwhwwwhwww...',
+    '..whwwwwhwwwhwwwhwwwwhw..',
+    '.wwwwhwwwwhwwwhwwwwhwwww.',
+    'wwhwwwwhwwwwhwwwwhwwwwhww'
+  ],{w:'#fffefa',h:'#e6e2fc',s:'#bca5d6',p:pink,g:'#ffd670'});
+  for(const [x,y] of [[28,79],[29,80],[31,81],[33,80],[34,79]])px(c,x,y,'#ffffff');
 }
 
 function modulari(c){
@@ -496,10 +489,114 @@ function modulari(c){
   rect(c,119,156,59,1,grey);
 }
 
-function joyCon(c,x,y,right){
-  const rows=['.aaaa.','ahhhha','ahkkha','ahkgha','ahhhha','ahwhha','awhwwa','ahwhha','ahhhha','.aaaa.'];
-  drawBitmap(c,x,y,right?rows.slice().reverse():rows,
-    {k:'#100e18',h:'#363443',g:'#9995a1',w:'#eeece8',a:right?'#ff6339':'#26dfff'});
+function dualSense(c,x,y){
+  drawBitmap(c,x,y,[
+    '..kkk...kkk..','.wwwwgggwwww.','whkhbkkkbhphw',
+    'wkkkwkkkwgbpw','whkhkkkkkhghw','wwdkggkggkdww','whkkddkddkkhw',
+    'whk.......khw','dk.........kd'
+  ],{k:'#110f21',w:'#fafaff',h:'#c4cce1',g:'#75869b',b:'#4687ff',p:'#cb719c',d:'#494659'});
+}
+
+function statuette(c){
+  // Due basi separate, pietra scura e supporto trasparente.
+  const k='#100e1a',steel='#aeb5cc',white='#ffefdb',jade='#128350',lime='#46e986',red='#f04047';
+  function bar(x,y,a,b,w,col){
+    const steps=Math.max(1,Math.abs(a-x),Math.abs(b-y));
+    for(let i=0;i<=steps;i++)rect(c,Math.round(x+(a-x)*i/steps)-(w>>1),Math.round(y+(b-y)*i/steps)-(w>>1),w,w,col);
+  }
+  rect(c,2,27,27,2,k);rect(c,4,26,22,2,'#464056');
+  for(const x of [4,10,14,21])rect(c,x,26,3,1,'#807076');
+  rect(c,36,27,21,2,'#76829a');rect(c,38,26,17,2,'#d7e2ee');
+  bar(46,27,49,20,2,'#9bbed2');bar(46,26,49,20,1,white);
+  // Zoro, affondo, mantello e tre katane.
+  const tunic='#175449',skin='#e3935b';
+  bar(16,18,8,21,5,k);bar(8,21,12,25,4,k);
+  bar(16,18,23,21,5,k);bar(22,21,26,25,3,k);
+  bar(8,21,11,23,2,'#414057');bar(21,20,25,24,1,steel);
+  bar(12,25,9,25,2,k);bar(24,25,27,25,2,k);
+  drawBitmap(c,5,11,[
+    '..............rrr......','....ddddd....r...r.....','..ddgggddddddd...r.....',
+    '.dgghggggggggddddddd...','dg..dgghhggdgghhhgggd..','d...dggghgggddd....ggd.',
+    '...dgggghgggggdd....gd.','..dghgggggggghgggdd..d.',
+    '.ddggggggggddggghgggd..','dgghgggddd...dddggggd..','dgggdd..........dddd...'
+  ],{d:'#0e2830',g:tunic,h:'#25806a',r:'#bf1435'});
+  bar(11,10,15,14,6,'#7f4133');bar(11,10,15,13,5,skin);
+  bar(12,11,15,13,1,'#ffcb8d');
+  for(const [x,y,a,b] of [[12,10,17,5],[11,13,3,18]]){
+    bar(x,y,a,b,4,'#65302d');bar(x,y,a,b,3,skin);bar(x,y-1,a,b-1,1,'#ffcd94');
+  }
+  bar(18,6,13,1,1,steel);bar(17,5,19,7,1,k);
+  drawBitmap(c,4,5,[
+    '...g.g.g..','.gghhhgghg','ghhggggggd','.ggdggddgd','.dssdswsd.',
+    '.dsksksds.','..swswskg.','...dssdk..'
+  ],{g:jade,h:lime,d:'#11352e',s:'#ffbc7c',w:white,k});
+  bar(2,13,29,9,1,steel);bar(3,13,9,12,1,white);
+  bar(3,18,25,20,1,red);bar(5,17,25,19,1,k);
+  for(const [x,y] of [[4,18],[11,12],[17,5]]){
+    rect(c,x-1,y-1,2,3,'#a76427');px(c,x,y-1,'#ffcf65');
+  }
+  // Rayquaza avvolto a spirale, pinne bordate di rosso e anelli dorati.
+  function body(points,w){
+    for(const [width,col] of [[w+2,'#123632'],[w,jade],[1,lime]]){
+      for(let i=1;i<points.length;i++){
+        const [x,y]=points[i-1],[a,b]=points[i];
+        bar(x,y,a,b,width,col);
+      }
+    }
+  }
+  const fin=(x,y)=>drawBitmap(c,x,y,['.rrrr.','rggggr','rggggr','.rrrr.'],{r:red,g:'#16a668'});
+  fin(51,9);fin(51,14);fin(39,14);
+  body([[59,18],[59,13],[56,12],[49,13],[42,16],[39,20],[42,22],[48,20]],3);
+  body([[36,8],[42,8],[47,11],[49,16],[47,20],[44,21]],4);
+  fin(42,19);
+  for(const [x,y] of [[42,8],[49,14],[54,12],[40,20]]){
+    px(c,x-1,y,'#ffc946');px(c,x,y-1,'#ffe68a');px(c,x+1,y,'#ffb527');
+  }
+  bar(45,11,47,5,2,jade);bar(47,5,44,4,2,lime);
+  bar(45,10,40,13,2,jade);bar(40,13,35,12,2,lime);
+  bar(36,7,38,1,1,lime);bar(32,7,41,7,1,lime);
+  drawBitmap(c,32,6,[
+    '...gggggg','..ghhhgg.','hhgykgg..','.ggggdd..','.gwrwwr..',
+    '..rpppr..','...rprr..','....rr...'
+  ],{k,g:jade,h:lime,y:'#ffd843',d:'#143829',w:white,r:red,p:'#ff8f94'});
+  bar(59,15,58,20,1,red);
+}
+
+function scatolaLindt(){
+  const art=document.createElement('canvas');
+  art.width=36;art.height=28;
+  const c=art.getContext('2d'),gold='#f3c164',dark='#4c231b';
+  for(let y=0;y<27;y++){
+    const edge=Math.max(0,Math.round((y-19)*1.1));
+    rect(c,edge,y,36-edge,1,'#25131b');
+    if(y===0||y===26)continue;
+    if(y<6){
+      rect(c,1,y,34,1,'#713520');
+      rect(c,10-y,y,16+y,1,'#bf7434');
+      rect(c,14,y,8,1,y===3?gold:'#995023');
+    }else{
+      const h=y-6;
+      rect(c,edge+1,y,7-edge,1,'#a35527');
+      rect(c,8,y,27,1,'#d58a34');
+      rect(c,8+Math.floor(h*.62),y,27-2*Math.floor(h*.62),1,dark);
+    }
+  }
+  rect(c,7,6,1,19,'#ffbf57');
+  drawBitmap(c,12,7,[
+    'g...g.........g..g..',
+    'g.....ggg..gggg.ggg.',
+    'g...g.g..g.g..g..g..',
+    'g...g.g..g.g..g..g..',
+    'ggg.g.g..g.gggg..gg.',
+    '....................',
+    'gggggggggggggggggggg'
+  ],{g:gold});
+  drawBitmap(c,16,14,[
+    '...bbbbbb....','..bghggggbb..','.bgdbggdhggb.','bgdbghggggdgb',
+    'bbbgdggdghggb','dddgghggggdgb','dddgdbggdgggb','dddgghggghggb','ddddbbbbbbbbb'
+  ],{b:'#924318',d:'#32121a',g:'#ed9c39',h:'#ffe38a'});
+  for(const [x,y] of [[3,13],[4,14],[4,15],[3,16],[4,17],[21,24],[22,24]])px(c,x,y,gold);
+  return art;
 }
 
 
@@ -549,8 +646,8 @@ function decorazioni(c){
     for(const [x,y] of [[26,133],[40,150],[26,170],[43,187]]){
       drawBitmap(c,x-3,y-3,['..ggg..','..g.g..','...g...','.ggggg.','...g...','g..g..g','.ggggg.','...g...'],{g:'#ffca66'});
     }
-    joyCon(c,29,229,false);
-    joyCon(c,130,257,true);
+    dualSense(c,129,219);
+    dualSense(c,144,224);
     // Rotta ricamata tra la rosa dei venti e la croce sulla mappa.
     for(let j=0;j<92;j++){
       if(j%6>=3)continue;
@@ -980,17 +1077,17 @@ function drawStaticTvAndCabinet(c) {
   rect(c, 81, 190, 17, 5, '#06120b');
 
   if(!ballet){
-    // Switch 2 nel dock, logo bicolore e numero 2.
-    drawBitmap(c,81,198,[
-      '.hhhhhhhhhhhhhhh.',
-      'hccccccccccccccch',
-      'bcccwwwcwccwwwccb',
-      'bcccwkwcwwcccwccb',
-      'bcccwcwcwkwwwwccb',
-      'bcccwwwcwwcwccccb',
-      'bgcccccccccwwwccb',
-      '.bbbbbbbbbbbbbbb.'
-    ],{h:'#696d78',c:'#2a2e3a',b:'#11111c',k:'#060716',w:'#faf7e9',g:'#60ff76'});
+    // PS5 Slim orizzontale, scocca divisa e luce blu.
+    drawBitmap(c,80,198,[
+      '...wwwwwwwwkwwwwwww.',
+      '..wwwwwwwwkwwwwwwww.',
+      '.hhhhhhhhkhhhhhhhhk.',
+      'kbbbbbbbbbbbbbbbkkk.',
+      '.kkkkkkkkkkkkkkkkk..',
+      '.hwwwwwwwwwwwwwwh...',
+      '..hkkkkkkh....hh....',
+      '...hhhhhh...........'
+    ],{w:'#ffffff',h:'#a6bad6',k:'#101223',b:'#497af9'});
   }else{
   // Mini console / VCR nello scomparto inferiore (x = 82..97, y = 199..204)
   rect(c, 82, 199, 16, 6, '#262a33');
@@ -1164,7 +1261,7 @@ function drawStaticFireplace(c) {
   rect(c, 119, 161, 58, 1, '#452316');
 
   c.save();
-  if(ballet)c.translate(0,-26);
+  c.translate(0,-26);
   // --- GHIRLANDA ROTONDA SOPRA LA MENSOLA (centro 148, 127) ---
   const wrW = 37, wrH = 37, wrOX = 130, wrOY = 109;
   const wrMask = new Uint8Array(wrW * wrH);
@@ -1227,13 +1324,16 @@ function drawStaticFireplace(c) {
   ],{k:'#100e1a',r:'#ff263a',d:'#b51429',w:'#fffdf3',s:'#a4b8d7'});
 
   c.restore();
-  if(ballet){
+  {
     // Conserva l'intera mensola per lo zoom. In stanza resta nel campo della camera.
     const models=document.createElement('canvas');
     models.width=62;models.height=32;
     const mc=models.getContext('2d');
-    mc.translate(-118,-128);
-    modulari(mc);
+    if(ballet){
+      mc.translate(-118,-128);
+      modulari(mc);
+      state.cake=scatolaLindt();
+    }else statuette(mc);
     state.models=models;
     const shelf=document.createElement('canvas');
     shelf.width=62;shelf.height=32;
@@ -1241,42 +1341,6 @@ function drawStaticFireplace(c) {
     sc.drawImage(c.canvas,118,128,62,32,0,0,62,32);
     sc.drawImage(models,0,0);
     state.shelf=shelf;
-  }
-  else{
-  // --- 3 CANDELE SULLA MENSOLA (appoggiate a y = 157) ---
-  // Candela 1 (sx alta: cera 126..127, y = 149..155)
-  rect(c, 125, 149, 1, 7, OUTLINE);
-  rect(c, 128, 149, 1, 7, OUTLINE);
-  rect(c, 126, 149, 2, 7, '#dfd0b0');
-  rect(c, 126, 149, 1, 6, '#fff7e6');
-  rect(c, 124, 156, 1, 2, OUTLINE);
-  rect(c, 129, 156, 1, 2, OUTLINE);
-  rect(c, 124, 158, 6, 1, OUTLINE);
-  rect(c, 125, 156, 4, 1, '#e0b044');
-  rect(c, 125, 157, 4, 1, '#a67422');
-
-  // Candela 2 (sx bassa: cera 131..132, y = 152..155)
-  rect(c, 130, 152, 1, 4, OUTLINE);
-  rect(c, 133, 152, 1, 4, OUTLINE);
-  rect(c, 131, 152, 2, 4, '#dfd0b0');
-  rect(c, 131, 152, 1, 3, '#fff7e6');
-  rect(c, 129, 156, 1, 2, OUTLINE);
-  rect(c, 134, 156, 1, 2, OUTLINE);
-  rect(c, 129, 158, 6, 1, OUTLINE);
-  rect(c, 130, 156, 4, 1, '#e0b044');
-  rect(c, 130, 157, 4, 1, '#a67422');
-
-  // Candela 3 (dx: cera 168..169, y = 150..155)
-  rect(c, 167, 150, 1, 6, OUTLINE);
-  rect(c, 170, 150, 1, 6, OUTLINE);
-  rect(c, 168, 150, 2, 6, '#dfd0b0');
-  rect(c, 168, 150, 1, 5, '#fff7e6');
-  rect(c, 166, 156, 1, 2, OUTLINE);
-  rect(c, 171, 156, 1, 2, OUTLINE);
-  rect(c, 166, 158, 6, 1, OUTLINE);
-  rect(c, 167, 156, 4, 1, '#e0b044');
-  rect(c, 167, 157, 4, 1, '#a67422');
-
   }
   // --- FESTONE ORIZZONTALE SOTTO LA MENSOLA (y = 161..164) ---
   for (let x = 121; x <= 174; x++) {
@@ -1517,7 +1581,8 @@ function drawStaticChristmasTree(c) {
   }
   drawBaseGift(7,  201, 13, 12, '#a82235', '#d9384e', '#f0cf65');
   if (ballet) {
-    drawBaseGift(26, 199, 11, 13, '#236e42', '#39965c', '#e6394e');
+    drawBaseGift(16, 201, 9, 12, '#236e42', '#39965c', '#e6394e');
+    rect(c,27,212,18,2,'#2c141f');
     drawPanettone(46, 198, true);
   } else {
     drawBaseGift(18, 204, 10, 10, '#235e8c', '#3b82b8', '#f0e6d2');
@@ -1543,7 +1608,7 @@ function drawAmbientAnimations(t) {
   calze(ctx,t);
   const age=t-(state.ring??-Infinity);
   const offset=age<1?Math.round(3*Math.sin(age*20)*Math.exp(-2*age)):0;
-  drawBitmap(ctx,144+offset,ballet?97:123,[
+  drawBitmap(ctx,144+offset,97,[
     '...kkk...','..kgwgk..','.kgwggdk.','.kgwggdk.','kggggggdk','kwwgggggk','kkkkkkkkk','...kgk...'
   ],{k:OUTLINE,g:'#ffbf31',w:'#fff4b6',d:'#cd682d'});
   drawAnimatedLights(t);
@@ -1881,29 +1946,6 @@ function drawAnimatedFireplaceAndCandles(t) {
     }
   }
 
-  if(ballet)return;
-  // 3 fiammelle candele sulla mensola
-  const candles = [
-    { x: 126, y: 148, ph: 0.0 },
-    { x: 131, y: 151, ph: 1.7 },
-    { x: 168, y: 149, ph: 3.1 }
-  ];
-  for (const cd of candles) {
-    const sway = Math.round(Math.sin(t * 8 + cd.ph) * 0.5);
-    const flicker = Math.sin(t * 12 + cd.ph) > -0.3 ? 2 : 1;
-    px(ctx, cd.x, cd.y, '#ff8524');
-    drawLightCluster(ctx, cd.x + sway, cd.y - 1, '#fff8c4', '#ffb838', flicker);
-  }
-
-  // 9 micro-scintille dorate ascendenti sopra le candele (2..13 px)
-  for (const cs of CANDLE_SPARKS) {
-    const u = ((t + cs.phase) % cs.life) / cs.life;
-    if (u > 0.92) continue;
-    const sy = Math.round(cs.cy - (2 + u * 11));
-    const sx = Math.round(cs.cx + Math.sin(t * cs.freq + cs.phase * 3.0) * cs.sway);
-    const col = u < 0.32 ? '#fff8cc' : (u < 0.7 ? '#ffae38' : '#9e441c');
-    px(ctx, sx, sy, col);
-  }
 }
 
 function drawAnimatedLights(t) {
@@ -2023,7 +2065,6 @@ function drawGroundShadow(cx, shadowY, rx) {
 
 // 4. POST-PROCESSING PURO PIXEL, LUCI & BAYER DITHER (drawLightingAndDitherOverlay)
 // =====================================================================
-const candleMap = new Uint8Array(TOTAL_PX);
 const tvMap = new Uint8Array(TOTAL_PX);
 const vignetteMap = new Uint8Array(TOTAL_PX);
 const bloomR = new Int16Array(TOTAL_PX);
@@ -2037,11 +2078,6 @@ const BK_DY = new Int8Array([-3, -2, -2, -2, -1, -1, -1, -1, -1, 0, 0, 0, 0, 0, 
 const BK_W = new Uint8Array([1, 1, 2, 1, 1, 3, 5, 3, 1, 1, 2, 4, 6, 2, 6, 4, 2, 1, 1, 3, 5, 3, 1, 1, 2, 1, 1]);
 
 {
-  const candleLights = ballet?[]:[
-    { x: 126, y: 147 },
-    { x: 131, y: 150 },
-    { x: 168, y: 148 }
-  ];
 
   for (let y = 0; y < H; y++) {
     const rowOff = y * W;
@@ -2086,20 +2122,6 @@ const BK_W = new Uint8Array([1, 1, 2, 1, 1, 3, 5, 3, 1, 1, 2, 4, 6, 2, 6, 4, 2, 
         }
       }
       moonRayMap[i] = mVal;
-
-      // 3) candleMap: aloni caldi raggio 18 px (picco ~175) attorno alle 3 fiammelle sulla mensola
-      let cVal = 0;
-      for (const cl of candleLights) {
-        const cdx = x - cl.x;
-        const cdy = y - cl.y;
-        const cdist = Math.sqrt(cdx * cdx + cdy * cdy);
-        if (cdist < 18) {
-          const cn = 1 - cdist / 18;
-          const cv = Math.round(cn * (0.55 + 0.45 * cn) * 175);
-          if (cv > cVal) cVal = cv;
-        }
-      }
-      candleMap[i] = cVal;
 
       // 4) tvMap: riverbero CRT attorno a (88, 174), raggio ~38 px, piu' forte verso il basso, zero nel vetro
       let tVal = 0;
@@ -2247,8 +2269,6 @@ function drawLightingAndDitherOverlay(t) {
   const fireStepR = 11;
   const fireStepG = Math.round(5.0 + fireHueDelta * 2.2);
   const fireStepB = Math.round(-1.5 + fireHueDelta * 1.0);
-  const rawCandle = 0.80 + 0.15 * Math.sin(t * 10.6 + 0.8) + 0.09 * Math.cos(t * 16.3);
-  const candlePulse = Math.round(Math.max(0.5, Math.min(1.125, rawCandle)) * 8) / 8;
   const crtScanY = 167 + (Math.floor(((t % 3.2) / 3.2) * 14) % 14);
 
   // f) Passata composita unica finale con soglia BAYER_4X4
@@ -2353,21 +2373,6 @@ function drawLightingAndDitherOverlay(t) {
               b += fLevel * fireStepB;
             }
           }
-        }
-      }
-
-      // 6) Rimbalzo miele caldo indipendente delle 3 candele a 2 bande Bayer
-      const cBase = candleMap[idx];
-      if (cBase > 0) {
-        const cScaled = (cBase / 255) * candlePulse * 2.0;
-        const cBand = cScaled | 0;
-        const cFrac = (cScaled - cBand) * 16;
-        const cLevel = cBand + (cFrac > threshold ? 1 : 0);
-        if (cLevel > 0) {
-          const shift = masked ? 1 : 0;
-          r += (cLevel * 18) >> shift;
-          g += (cLevel * 11) >> shift;
-          b += (cLevel * 2) >> shift;
         }
       }
 
