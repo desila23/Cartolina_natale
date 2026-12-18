@@ -18,6 +18,8 @@ function suono(nome,sr){
     }
   }
   switch(nome){
+    case 'accensione':
+      nota(0,.15,.082,784);nota(.085,.35,.094,1175);break;
     case 'campana':
       for(let i=0;i<sr*1.3;i++){
         const t=i/sr;

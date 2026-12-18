@@ -121,6 +121,11 @@ function cartolina(canvas,modo) {
   const world=document.createElement('canvas');
   world.width=180;world.height=320;
   const state={channel:0,lights:0,touch:-Infinity,socks:[]};
+  if(!lei){
+    state.pads=[false,false];
+    state.screen=document.createElement('canvas');
+    state.screen.width=54;state.screen.height=42;
+  }
   const room=creaStanza(world,modo,state), ctx=world.getContext('2d');
   const view=canvas.getContext('2d');
   const scale=canvas.width/180;
@@ -773,6 +778,7 @@ function cartolina(canvas,modo) {
     time=t;
     let u=opened==null?-1:t-opened;
     state.pat=null;
+    if(state.game)partita(state.screen,state.game,t-state.kickoff);
     room.start(t);
     if(u<0){if(lei)foto(t%giroFoto);else segreto(t%giroSegreto)}
     else if(u<fineScarto){pubblico(u,opened);apri(u)}
@@ -787,7 +793,8 @@ function cartolina(canvas,modo) {
     view.drawImage(world,sx,sy,w,h,0,0,canvas.width,canvas.height);
     view.save();view.scale(scale,scale);
     view.drawImage(state.models,(121-sx)*zoom,(135.4-sy)*zoom,42*zoom,24*zoom);
-    if(lei)view.drawImage(state.cake,(27-sx)*zoom,(199-sy)*zoom,18*zoom,14*zoom);
+    if(state.game)view.drawImage(state.screen,(79-sx)*zoom,(167-sy)*zoom,18*zoom,14*zoom);
+    if(lei)view.drawImage(state.cake,(45-sx)*zoom,(199-sy)*zoom,18*zoom,14*zoom);
     state.layout?.(sx,sy,zoom,world);
     if(u>6){view.globalAlpha=ease(u,6,6.4);auguri(view,t,true)}
     view.restore();
