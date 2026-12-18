@@ -128,3 +128,90 @@ function animale({box,stamp},lei,t,u,state){
   }
   if(active)stamp('cuore',x-3,y-17-R(5*a));
 }
+
+// Due brevi partite animate a 54 × 42, anche per l'anteprima ingrandita.
+function partita(screen,game,seconds){
+  const c=screen.getContext('2d'),white='#fffee2',ink='#10182f',blue='#23bfff',orange='#ff8027';
+  const box=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(R(x),R(y),w,h)};
+  const dot=(x,y,col)=>box(x,y,1,1,col);
+  const t=seconds%8,reverse=Math.floor(seconds/8)%2;
+  const team=reverse?orange:blue,other=reverse?blue:orange;
+  c.save();
+  if(reverse){c.translate(54,0);c.scale(-1,1)}
+  // Ogni tratto può essere un passaggio rasoterra o un pallonetto.
+  function path(points){
+    const i=points.findIndex(p=>p[0]>t);
+    const [start,x,y]=points[i-1],[end,bx,by,height=0]=points[i];
+    const u=(t-start)/(end-start);
+    return [mix(x,bx,u),mix(y,by,u)-4*u*(1-u)*height];
+  }
+  if(game==='fifa'){
+    box(0,0,54,42,'#136942');
+    for(let i=0;i<54;i+=12)box(i,0,6,42,'#21854c');
+    const line='#a5dea1';
+    box(2,2,50,38,line);box(3,3,48,36,'#197941');
+    for(let i=3;i<51;i+=12)box(i,3,6,36,'#21884a');
+    box(26,2,1,38,line);
+    for(let i=0;i<40;i++)dot(26+6*sin(i*.157),21+6*Math.cos(i*.157),line);
+    for(const x of [2,43]){
+      box(x,10,9,1,line);box(x,31,9,1,line);
+      box(x===2?10:43,10,1,22,line);
+      box(x===2?0:51,16,3,10,white);box(x===2?0:52,17,2,8,'#81aaba');
+    }
+    function player(x,y,color,phase){
+      const step=R(sin(14*t+phase));
+      box(x-2,y,5,1,'#10442c');box(x-1,y-2,1,2+step,ink);box(x+1,y-2,1,2-step,ink);
+      box(x-1,y-3,3,1,white);box(x-2,y-5,5,1,color);box(x-1,y-5,3,2,color);
+      box(x-1,y-7,3,2,phase%2?'#b66a40':'#ffc588');box(x-1,y-8,3,1,ink);
+    }
+    const rush=ease(t,0,5.9);
+    player(5,24+sin(3*t)*3,'#f4df35',2);
+    player(48,22+3*sin(2*t)+4*ease(t,5.8,6.45),'#ee4f8e',4);
+    player(14+21*rush,20+sin(t*2)*2,team,1);
+    player(21+15*rush,33+sin(t*2.7),team,2);
+    player(27+14*rush,12+sin(t*3),team,3);
+    player(24+11*rush,14+3*sin(t*2),other,2);
+    player(34+8*rush,27+3*sin(t*3),other,1);
+    player(16+6*rush,30-5*sin(t),other,3);
+    const [x,y]=path([[0,16,21],[1.2,19,22],[2.1,27,33],[3,32,34],[4.4,40,13,4],[5.3,42,13],[5.9,37,21],[6.45,52,18,2],[8.1,52,19]]);
+    box(x-1,y-1,3,3,white);dot(x,y,ink);
+  }else{
+    // Arena notturna, due macchine e un tiro in volo.
+    box(0,0,54,42,'#101735');
+    for(let j=0;j<4;j++)for(let i=0;i<18;i++)box(i*3+j%2,3+j*2,2,1,sin(i*j+4*t)>.7?'#d9e7ff':'#495caa');
+    box(0,12,54,20,'#20376a');box(0,32,54,10,'#1c5273');
+    for(let x=0;x<54;x+=6)box(x,14,1,18,'#2e4680');
+    for(const [x,col] of [[0,team],[27,other]]){
+      box(x,11,27,1,col);box(x,32,27,1,col);
+      box(x?48:0,19,6,14,col);box(x?49:0,20,5,12,ink);
+      box(x?48:0,18,6,1,white);
+    }
+    box(26,33,2,9,'#94d4ec');
+    function car(x,y,d,col){
+      c.save();c.translate(R(x),R(y));c.scale(d,1);
+      box(-7-R(2*sin(23*t)),-1,6,2,col);box(-5,-1,3,1,white);
+      box(-4,-2,9,3,col);box(-2,-4,5,2,col);box(0,-3,2,1,ink);
+      box(-5,-4,2,2,col);dot(4,-2,white);
+      for(const wheel of [-3,2]){box(wheel-1,0,3,3,ink);dot(wheel,1,white)}
+      c.restore();
+    }
+    const [cx,cy]=path([[0,5,32],[1.4,19,32],[2.8,28,32],[4.2,16,32],[5.6,32,19,4],[6.6,40,32],[8.1,44,32]]);
+    car(cx,cy,1,team);car(41+6*sin(t*1.6),36-8*Math.max(0,sin(2.2*t)), -1,other);
+    const [x,y]=path([[0,24,14],[1.4,23,29],[3,37,27,17],[4.1,29,30,7],[5.6,36,16,3],[6.45,51,24],[8.1,51,30]]);
+    box(x-3,y-2,7,5,white);box(x-2,y-3,5,7,white);
+    box(x-1,y-1,3,3,'#273b60');dot(x+2*sin(6*t),y+2*Math.cos(6*t),ink);
+  }
+  if(t>6.45){
+    for(let i=0;i<26;i++){
+      const radius=(t-6.45)*(9+i%9);
+      box(51-radius*Math.abs(sin(i*3)),21+radius*Math.cos(i*3),2,2,i%2?white:team);
+    }
+    c.save();c.setTransform(1,0,0,1,0,0);
+    box(15,15,24,11,ink);box(15,25,24,1,team);
+    ['111.111.1...1','1...1.1.1...1','1.1.1.1.1...1','1.1.1.1.1....','111.111.111.1'].forEach((row,j)=>{
+      for(let i=0;i<row.length;i++)if(row[i]==='1')dot(20+i,18+j,white);
+    });
+    c.restore();
+  }
+  c.restore();
+}

@@ -38,6 +38,7 @@
     choice.innerHTML='<canvas width="18" height="14"></canvas><span><small>CH 0'+(i+1)+'</small>'+name+'</span><b>In onda</b>';
     render.preview(choice.firstChild,i);
     choice.onclick=()=>{
+      if(state.game)powerOff();
       if(state.channel!==i){
         state.channel=i;state.tune=t;
         music.src=tracks[i];enableAudio();
@@ -49,9 +50,60 @@
     return choice;
   });
   const tv=zone('tv','TV · '+names[0]+' · Scegli canale',[68,155,40,36],()=>{
-    choices.forEach((item,i)=>item.setAttribute('aria-pressed',String(i===state.channel)));
+    selectMenu(false);
+    choices.forEach((item,i)=>item.setAttribute('aria-pressed',String(!state.game&&i===state.channel)));
     menu.showModal();choices[state.channel].focus({preventScroll:true});
   });
+  const consoleButtons=[];
+  let ps5;
+  function selectMenu(consoleMode){
+    get('titolo-tv').textContent=consoleMode?'PS5 · Scegli gioco':'Scegli canale';
+    choices.forEach(button=>button.hidden=consoleMode);
+    consoleButtons.forEach(button=>button.hidden=!consoleMode);
+  }
+  function powerOff(){
+    state.game=null;
+    ps5.setAttribute('aria-label','Accendi PS5');
+    tv.setAttribute('aria-label','TV · '+names[state.channel]+' · Scegli canale');
+  }
+  if(!lei){
+    const games=[['fifa','FIFA'],['rocket','Rocket League']];
+    function playGame(game){
+      if(state.game!==game){state.game=game;state.kickoff=t}
+      ps5.setAttribute('aria-label','PS5 · Scegli gioco');
+      tv.setAttribute('aria-label','TV · '+games.find(pair=>pair[0]===game)[1]+' · Scegli canale');
+      render(t,opened);
+    }
+    function consoleButton(id,label,action){
+      const btn=document.createElement('button');
+      btn.id=id;btn.textContent=label;btn.hidden=true;
+      btn.onclick=()=>{menu.close();action()};
+      menu.append(btn);consoleButtons.push(btn);
+      return btn;
+    }
+    games.forEach(([id,label],i)=>{
+      const btn=consoleButton(id,label,()=>playGame(id));
+      btn.className='canale';
+      btn.innerHTML='<canvas width="54" height="42"></canvas><span><small>0'+(i+1)+'</small>'+label+'</span><b>In gioco</b>';
+      partita(btn.firstChild,id,i?3.5:2.4);
+    });
+    consoleButton('partita-intera','Ingrandisci partita',()=>showDetail('Partita in corso',[0,0,54,42],state.screen));
+    consoleButton('spegni','Spegni PS5',()=>{powerOff();sfx('clic');render(t,opened)});
+    ps5=zone('ps5','Accendi PS5',[76,191,28,21],()=>{
+      if(!state.game){sfx('accensione');playGame('fifa')}
+      selectMenu(true);
+      for(const [id] of games)get(id).setAttribute('aria-pressed',String(state.game===id));
+      menu.showModal();get(state.game).focus({preventScroll:true});
+    });
+    for(const i of [0,1]){
+      const btn=zone('pad'+i,'Luce controller '+(i+1),[128+15*i,215+5*i,15,17],()=>{
+        state.pads[i]=!state.pads[i];
+        btn.setAttribute('aria-pressed',String(state.pads[i]));
+        sfx('tocco');
+      });
+      btn.setAttribute('aria-pressed','false');
+    }
+  }
   zone('albero','Cambia luci',[7,101,52,101],()=>state.lights=(state.lights+1)%5);
   zone('ghirlanda','Suona la campanella',[128,81,40,40],ringBell);
   zone('quadro','Ingrandisci quadro',[13,57,38,43],()=>dialog.showModal());
@@ -83,7 +135,7 @@
   const shelfLabel=lei?'Assembly Square, Downtown Diner e Parisian Restaurant':'Zoro e Rayquaza';
   zone(lei?'modulari':'statuette','Ingrandisci '+shelfLabel,[119,132,46,26],
     ()=>showDetail(shelfLabel,[0,0,62,32],state.shelf));
-  if(lei)zone('panettone','Ingrandisci il panettone Lindt',[26,199,19,16],
+  if(lei)zone('panettone','Ingrandisci il panettone Lindt',[44,198,20,17],
     ()=>showDetail('Panettone Lindt',[0,0,36,28],state.cake));
   state.layout=(sx,sy,z,world)=>{
     if(detail.open&&crop)magnifier.drawImage(source||world,...crop,0,0,crop[2],crop[3]);
@@ -176,7 +228,7 @@
     if(!playing||again.hidden)return;
     t=0;last=null;opened=null;
     again.hidden=true;gift.hidden=false;
-    music.volume=1;state.socks=[];state.ring=state.touch=-Infinity;state.tune=0;music.currentTime=0;
+    music.volume=1;state.socks=[];state.ring=state.touch=-Infinity;state.tune=0;state.kickoff=0;music.currentTime=0;
     enableAudio();render(t);
   }
   start.addEventListener('click',begin);

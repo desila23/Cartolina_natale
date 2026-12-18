@@ -53,3 +53,7 @@ body[data-modo=lui] #canali{background:#102039}
   @keyframes avvicina{from{transform:scale(.62);opacity:.2}}
 }
 #dettaglio.cake canvas{width:min(72vw,330px,90dvh)}
+#canali button[hidden]{display:none}
+#canali #partita-intera,#canali #spegni{width:100%;margin-top:11px;padding:10px;font-size:14px}
+#canali #partita-intera{background:#14466a;color:#c5eeff}
+#canali #spegni{color:#ffd2bd}

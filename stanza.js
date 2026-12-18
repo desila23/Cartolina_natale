@@ -1087,7 +1087,7 @@ function drawStaticTvAndCabinet(c) {
       '.hwwwwwwwwwwwwwwh...',
       '..hkkkkkkh....hh....',
       '...hhhhhh...........'
-    ],{w:'#ffffff',h:'#a6bad6',k:'#101223',b:'#497af9'});
+    ],{w:'#ffffff',h:'#a6bad6',k:'#101223',b:'#252c46'});
   }else{
   // Mini console / VCR nello scomparto inferiore (x = 82..97, y = 199..204)
   rect(c, 82, 199, 16, 6, '#262a33');
@@ -1582,8 +1582,12 @@ function drawStaticChristmasTree(c) {
   drawBaseGift(7,  201, 13, 12, '#a82235', '#d9384e', '#f0cf65');
   if (ballet) {
     drawBaseGift(16, 201, 9, 12, '#236e42', '#39965c', '#e6394e');
-    rect(c,27,212,18,2,'#2c141f');
-    drawPanettone(46, 198, true);
+    drawBaseGift(29,202,12,11,'#8e345e','#cb648b','#ffca72');
+    rect(c,45,212,18,2,'#2c141f');
+    // Panettone tagliato su un piatto davanti al camino.
+    rect(c,140,229,19,2,'#4e1b30');
+    rect(c,139,227,21,2,'#f1bc64');rect(c,140,226,19,2,'#fff0cc');
+    drawPanettone(142,212,true);
   } else {
     drawBaseGift(18, 204, 10, 10, '#235e8c', '#3b82b8', '#f0e6d2');
     drawBaseGift(39, 200, 12, 13, '#236e42', '#39965c', '#e6394e');
@@ -1860,7 +1864,21 @@ function drawAnimatedTvAndClock(t) {
   }
   // Schermo TV CRT 18x14 px (x = 79..96, y = 167..180)
   const sx = 79, sy = 167, sw = 18, sh = 14;
-  if(state.channel)programma(ctx,ballet,state.channel,t-state.tune);
+  if(!ballet){
+    if(state.game){
+      rect(ctx,81,201,15,1,'#30bfff');
+      rect(ctx,82,201,6,1,'#c7ffff');
+      px(ctx,98,202,'#29ffbb');
+    }
+    for(const [i,x,y,color] of [[0,129,219,'#1dbaff'],[1,144,224,'#ff497b']]){
+      if(!state.pads?.[i])continue;
+      rect(ctx,x+4,y+1,5,2,color);
+      rect(ctx,x+5,y+1,3,1,'#ffffff');
+      for(const d of [4,8])rect(ctx,x+d,y+2,1,3,color);
+    }
+  }
+  if(state.game)ctx.drawImage(state.screen,sx,sy,sw,sh);
+  else if(state.channel)programma(ctx,ballet,state.channel,t-state.tune);
   else if(ballet)drawTvBarbiePrincesses(t,sx,sy,sw,sh);
   else drawTvMare(t,sx,sy,sw,sh);
 
@@ -2216,6 +2234,10 @@ function drawLightingAndDitherOverlay(t) {
     stampDiamondPool(tl.x,tl.y,state.lights?9:rad,...tl.rgb,state.lights?.25+str:str);
   }
   stampDiamondPool(32, 106, 7, 255, 218, 96, 0.09 + starSparkleLevel * 0.07);
+
+  if(state.game)stampDiamondPool(88,201,10,26,125,255,.42);
+  if(state.pads?.[0])stampDiamondPool(135,221,8,24,152,255,.52);
+  if(state.pads?.[1])stampDiamondPool(150,226,8,255,42,113,.52);
 
   // d) Estrazione emissiva bright-pass sparsa (>176) + scatter kernel croce/diamante/streak
   for (let y = 0; y < H; y++) {
