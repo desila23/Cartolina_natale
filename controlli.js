@@ -17,7 +17,7 @@
   const bank={};
   const state=render.state,dialog=get('ritratto');
   get('didascalia').textContent=lei?
-    'In onore della fantastica ballerina che era.\n(Prima o poi tornerà a fare la spaccata)':
+    'Migliore ballerina della storia.\n(Prima o poi tornerà a fare la spaccata)':
     'Il più grande ricercato del mondo.\n(Ricercato per troppa bellezza)';
   render.picture(dialog.querySelector('canvas'));
   dialog.onclick=()=>dialog.close();
@@ -53,14 +53,39 @@
     menu.showModal();choices[state.channel].focus({preventScroll:true});
   });
   zone('albero','Cambia luci',[7,101,52,101],()=>state.lights=(state.lights+1)%5);
-  zone('ghirlanda','Suona la campanella',[128,107,40,40],ringBell);
+  zone('ghirlanda','Suona la campanella',[128,lei?81:107,40,40],ringBell);
   zone('quadro','Ingrandisci quadro',[13,57,38,43],()=>dialog.showModal());
   zone('animale',lei?'Accarezza il gatto':'Saluta il cane',null,()=>{
     if(t-state.touch<.38)return;
     state.touch=t;sfx(lei?'gatto':'cane');
   });
   for(let i=0;i<3;i++)zone('calza'+i,'Muovi calza '+(i+1),[123+i*17,158,17,25],()=>state.socks[i]=t);
-  state.layout=(sx,sy,z)=>{
+  const detail=get('dettaglio'), closeup=detail.querySelector('canvas'), photo=get('scatola');
+  const magnifier=closeup.getContext('2d');
+  state.boxImage=photo;
+  let crop,source;
+  function showDetail(label,region,sky=false){
+    crop=region;source=sky?null:state.shelf;
+    detail.setAttribute('aria-label',label);
+    detail.classList.toggle('sky',sky);
+    if(sky)state.skyStart=t;
+    photo.hidden=!!region;closeup.hidden=!region;
+    if(region){
+      closeup.width=region[2];closeup.height=region[3];
+    }
+    detail.showModal();
+    render(t,opened);
+  }
+  detail.onclick=()=>detail.close();
+  detail.onclose=()=>{state.skyStart=null};
+  zone('finestra','Ingrandisci la finestra',[62,62,56,92],
+    ()=>showDetail('La notte di Natale',[60,62,60,93],true));
+  if(lei)zone('modulari','Ingrandisci i set LEGO',[118,134,45,24],
+    ()=>showDetail('Assembly Square, Downtown Diner e Parisian Restaurant',[0,0,62,32]));
+  zone('panettone','Ingrandisci il panettone Lindt',[19,194,27,21],
+    ()=>showDetail('Panettone Lindt'));
+  state.layout=(sx,sy,z,world)=>{
+    if(detail.open&&crop)magnifier.drawImage(source||world,...crop,0,0,crop[2],crop[3]);
     const [x,y]=state.pos;
     for(const {btn,rect} of zones){
       const [a,b,w,h]=rect||[x-12,y-17,24,22];
@@ -163,7 +188,7 @@
     else{enableAudio();resume()}
   });
   document.addEventListener('keydown',e=>{
-    if(dialog.open||menu.open||e.repeat||e.ctrlKey||e.altKey||e.metaKey)return;
+    if(dialog.open||menu.open||detail.open||e.repeat||e.ctrlKey||e.altKey||e.metaKey)return;
     if(playing&&e.key.toLowerCase()==='m')setMuted(!muted);
     if(e.target.tagName==='BUTTON')return;
     if(e.code==='Space'||e.code==='Enter'){e.preventDefault();if(!playing)begin();else unwrap()}
