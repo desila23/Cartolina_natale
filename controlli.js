@@ -211,7 +211,7 @@
       ['Blanco','Bruciasse il cielo'],
       ['Alfa ft. Yanomi','Il giro del mondo'],
       ['Tananai','Veleno'],
-      ["Piccolo Coro dell'Antoniano",'Il viaggio di conchiglia'],
+      ["Zecchino d'oro",'Il viaggio di conchiglia'],
       /* --- COPIA E DECOMMENTA PER AGGIUNGERE UNA CANZONE ALLO STEREO (lei.html) ---
       ['Nome Artista','Titolo Canzone'],
       // Ricorda:
