@@ -1567,7 +1567,16 @@ let starSparkleLevel = 0;
 function drawAmbientAnimations(t) {
   drawAnimatedWindow(t);
   drawAnimatedTvAndClock(t);
-  drawAnimatedFireplaceAndCandles(t);
+  if(state.fiamma!==0){
+    ctx.save();
+    if(state.fiamma<1){
+      ctx.beginPath();
+      ctx.rect(134,210-Math.ceil(30*state.fiamma),29,31);
+      ctx.clip();
+    }
+    drawAnimatedFireplaceAndCandles(t);
+    ctx.restore();
+  }
   calze(ctx,t);
   const age=t-(state.ring??-Infinity);
   const offset=age<1?Math.round(3*Math.sin(age*20)*Math.exp(-2*age)):0;
@@ -2011,6 +2020,7 @@ function drawRoomParticles(t) {
     drawLightCluster(ctx, sp.x, sp.y, '#ffffff', sp.armCol, intensity);
   }
 
+  if(state.fiamma<.8)return;
   // 20 braci calde che sfuggono dal camino nella stanza (y = 34..286)
   for (let i = 0; i < ROOM_EMBERS.length; i++) {
     const em = ROOM_EMBERS[i];
@@ -2251,7 +2261,7 @@ function drawLightingAndDitherOverlay(t) {
   // Parametri temporali del frame (tutti discreti/quantizzati)
   const cloudMod = Math.max(0.55, Math.min(1.05, 0.78 + 0.22 * Math.sin(t * 0.37) + 0.10 * Math.cos(t * 0.21 + 1.4)));
   const rawFire = 0.78 + 0.16 * Math.sin(t * 7.3) + 0.08 * Math.cos(t * 13.1) + 0.05 * Math.sin(t * 19.7);
-  const firePulse = Math.round(Math.max(0.5, Math.min(1.125, rawFire)) * 8) / 8;
+  const firePulse = (state.fiamma??1) * Math.round(Math.max(0.5, Math.min(1.125, rawFire)) * 8) / 8;
   const fireJitterX = Math.max(-2, Math.min(2, Math.round(Math.sin(t * 9.4) * 1.3 + Math.cos(t * 15.2) * 0.9)));
   const fireHueDelta = (firePulse - 0.875) * 2.0;
   const fireStepR = 11;

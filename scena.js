@@ -1,4 +1,5 @@
 // Parametri in secondi. Il tempo di apertura è indipendente dalla durata dell'attesa.
+const impatto=.68, scintilla=3.55, durataBabbo=5.45;
 const giroFoto = 12, giroSegreto = 10, giroOrso = 9.6, durataTaglio = 8.0, durataMostra = .93, fineScarto = 4.8;
 const stili=['francese','pizzetto','italiana'];
 const scatti = [.88,1.37,2.1,2.51,3.39,3.88,4.2,4.91,5.27,5.61,5.94,6.23];
@@ -33,7 +34,9 @@ function testa({box,dot,stamp,stroke},time,id,hx,hy,bx,by,o){
       const ex=cx+(girl?4:blue?3.5:3)*d;
       const exR=R(ex);
       box(exR-1,ey,3,2,'S');
-      if(mood==='happy'||mood==='tears'||(mood==='wink'&&d>0)){
+      if(o.stupore){
+        box(exR-1,ey-1,3,3,'W');box(exR,ey-1,2,2,'k');dot(exR,ey-1,'W');
+      }else if(mood==='happy'||mood==='tears'||(mood==='wink'&&d>0)){
         if(!girl&&!blue){
           // Negli occhiali compatti di JJ la palpebra chiusa netta resta sempre leggibilissima.
           box(exR-1,ey+1,3,1,'k');
@@ -120,7 +123,7 @@ function cartolina(canvas,modo) {
   const lei=modo==='lei', hero=modo, toy='orso';
   const world=document.createElement('canvas');
   world.width=180;world.height=320;
-  const state={channel:0,lights:0,touch:-Infinity,socks:[]};
+  const state={babbo:-1,channel:0,lights:0,touch:-Infinity,socks:[]};
   if(!lei){
     state.pads=[false,false];
     state.screen=document.createElement('canvas');
@@ -774,28 +777,135 @@ function cartolina(canvas,modo) {
     }
     confetti(centroPacco(u),fondo-16,u-3.45);
   }
-  function render(t,opened=null,video=false){
+  function stupore(a,u){
+    const eta=a-impatto;
+    for(const [i,id] of ['tu',lei?'lui':'lei',hero].entries()){
+      const x=[postoTu,postoAmico,X][i], y=i===2?Y:244;
+      const sobbalzo=pulse(eta-i*.05,0,.42,.18);
+      const tiene=i===2&&u>=4;
+      room.shadow(x,y,10);
+      const p=actor(id,x,y,{dir:1,lean:2,sway:1,nod:-1-3*sobbalzo,
+        mood:'oh',stupore:true,skip:tiene&&lei,
+        arms:[-1,1].map(d=>[d*8,17-6*sobbalzo,d])});
+      if(!lei&&id==='lei')state.lap=[p.x,p.y+26];
+      if(tiene){
+        if(lei)tieni(p,p.x,p.y+21);
+        else oneBlade(p.x-8,p.y+9);
+      }
+      if(sobbalzo>.15)segni(p.hx+8,p.hy,1);
+    }
+    if(u<4)pacco(u<0?regalo:centroPacco(u),fondo,u);
+  }
+
+  function babbo(a){
+    const b=a-impatto, stordito=b>=0&&b<1.12;
+    const spavento=pulse(b,1.12,1.98,.16);
+    const lato=ease(a,2.52,3.04)-ease(a,4.08,4.52);
+    const gesto=pulse(a,3,3.97,.3);
+    const salita=unit((a-4.52)/.55);
+    const x=148-R(20*lato);
+    // I piedi entrano per primi. Il bordo del condotto nasconde il cappello.
+    const caduta=unit((a-.2)/(impatto-.2));
+    const y=R(205-32*(1-caduta*caduta)-34*salita*salita
+      -3*pulse(b,0,.26,.12)-3*spavento-9*sin(PI*lato)+2*lato);
+    const testaX=x+(stordito?R(1.3*sin(13*b)):R(gesto));
+    const testaY=y-24+R(2*pulse(b,-.04,.18,.08)+(stordito?1:0));
+    const volo=b<0||a>=4.52;
+    if(y+3<180)return;
+    ctx.save();
+    if(volo){
+      ctx.beginPath();ctx.rect(133,180,31,34);ctx.clip();
+    }
+    for(const d of [-1,1]){
+      const alza=volo?1:Math.max(spavento,d===1?gesto*.58:0);
+      const punta=d===1?gesto:0;
+      const mx=x+d*R(9+alza*2+2*punta),my=y-3-R(12*alza)+R(4*punta);
+      stroke(x+5*d,y-9,mx,my,5,'k');stroke(x+5*d,y-9,mx,my,3,'R');
+      box(mx-2,my-2,5,3,'W');
+      stamp(['.kkk.','kRRXk','kRXXk','.kkk.'],mx-2,my-(alza>.8?5:0));
+    }
+    stamp([
+      '...kkkkkkkkkkk...','..kRRRRWWRRRXXk..','.kRRRRRWWRRRRXXk.',
+      '.kRRRRRWWRRRRXXk.','kRRRRRRWWRRRRXXXk','kkkkkkYYYYYkkkkkk',
+      'kpppppYkkkYpppppk','kkkkkkYYYYYkkkkkk','kRRRRRRWWRRRRXXXk',
+      'kWWWWWWWWWWWWWWZk','.kZZZZZZZZZZZZZk.','..kkkkkkkkkkkkk..'
+    ],x-8,y-11);
+    for(const d of [-1,1]){
+      const fx=x+d*R(6-3*lato),fy=y+R(2*lato)-(volo?2:0);
+      stamp(['.kkkk..','kRRRXk.','kRRXXk.','kppppkk','kLLpppk','kkkkkkk'],fx-3,fy-2,d<0);
+    }
+    stamp([
+      '.....kkkkkkkk....','...kkRRRRRRXXk...','..kRRRRRRRRRXXk..',
+      '.kRRRXRRRRRRRXk..','.kXXkkkkkkkkkkkk.','kkkkWWWWWWWWWWWk.',
+      'kWWkWWWWWWWWWWZk.','kWZkZZZZZZZZZZZk.','.kkkWSSSSSSSSSWk.',
+      '...kWSSSSSSSSSWk.','...kWSiSSSSSiSWk.','..kWWWSSiiiSSWWWk',
+      '..kWWWWWWWWWWWWZk','...kWWWWWWWWWWZk.','...kZWWWWWWWWZZk.',
+      '....kZWWWWWWZZk..','.....kkZZZZZkk...','.......kkkkk.....'
+    ],testaX-9,testaY);
+    for(const d of [-1,1]){
+      const ex=testaX+d*3,ey=testaY+9;
+      if(stordito){
+        for(let i=-1;i<=1;i++){dot(ex+i,ey+i,'k');dot(ex+i,ey-i,'k')}
+      }else{
+        box(ex-1,ey-1,3,3,'W');box(ex+R(gesto),ey-1+R(gesto),2,2,'k');
+      }
+    }
+    if(spavento>.1||stordito)box(testaX-1,testaY+13,2,2,'D');
+    else box(testaX-1,testaY+13,3,1,'r');
+    ctx.restore();
+    if(stordito){
+      for(let i=0;i<3;i++){
+        const q=b*8+i*2*PI/3;
+        const bx=R(x+11*sin(q)),by=R(testaY-4+3*Math.cos(q));
+        stamp(['..kkkk..','.k|||k..','k|||kkO.','k7|||k..','.kkkk...'],bx-3,by-2,Math.cos(q)<0);
+        box(bx+(Math.cos(q)<0?0:-3),by+(sin(q*4)>0?-2:0),3,2,'6');
+      }
+    }
+    if(b>=0&&b<.58)for(const d of [-1,1])for(let i=0;i<4;i++){
+      const v=b/.58, size=R((1-v)*(5-i*.6));
+      box(x+d*(8+13*v+i),204-v*(8+i*5),size,size,i%2?'Z':'I');
+    }
+    if(spavento>.3){
+      box(x+10,y-27,4,10,'k');box(x+11,y-26,2,5,'Y');box(x+11,y-20,2,2,'Y');
+    }
+    const p=unit((a-3.18)/(scintilla-3.18));
+    if(p>0&&p<1){
+      const sx=140+8*p,sy=202+3*p-7*sin(PI*p);
+      box(sx-2,sy,5,1,'Y');box(sx,sy-2,1,5,'Y');dot(sx,sy,'W');
+    }
+    if(state.fiamma>0&&state.fiamma<1)
+      for(let i=-1;i<=1;i++)sparkle(148+8*i,201-12*state.fiamma+4*Math.abs(i),state.fiamma);
+  }
+
+  function render(ambiente,opened=null,video=false){
+    const t=state.storia??ambiente, a=state.babbo;
+    state.stupore=a>=impatto&&a<5.13;
+    state.fiamma=a<impatto?1:ease(a,scintilla,4.03);
     time=t;
     let u=opened==null?-1:t-opened;
     state.pat=null;
-    if(state.game)partita(state.screen,state.game,t-state.kickoff);
-    room.start(t);
-    if(u<0){if(lei)foto(t%giroFoto);else segreto(t%giroSegreto)}
+    if(state.game)partita(state.screen,state.game,ambiente-state.kickoff);
+    room.start(ambiente);
+    if(a>=0)babbo(a);
+    if(state.stupore)stupore(a,u);
+    else if(u<0){if(lei)foto(t%giroFoto);else segreto(t%giroSegreto)}
     else if(u<fineScarto){pubblico(u,opened);apri(u)}
     else dopo(u,opened);
-    animale(pennello,lei,t,u,state);
-    room.finish(t);
+    animale(pennello,lei,ambiente,u,state);
+    room.finish(ambiente);
     const base=1+.22*ease(t,.18,2.46);
     let zoom=base+.36*ease(u,0,1.53);
     if(!lei)zoom+=.23*ease(u,3.35,5.92);
+    const campo=pulse(a,0,durataBabbo,.38);
+    zoom=mix(zoom,1.19,campo);
     const w=180/zoom,h=320/zoom;
-    const sx=(180-w)*.482,sy=(320-h)*(.917+(lei?0:.026*ease(u,3.35,5.92)));
+    const sx=(180-w)*mix(.482,.59,campo),sy=(320-h)*(.917+(lei?0:.026*ease(u,3.35,5.92)));
     view.drawImage(world,sx,sy,w,h,0,0,canvas.width,canvas.height);
     view.save();view.scale(scale,scale);
     view.drawImage(state.models,(121-sx)*zoom,(135.4-sy)*zoom,42*zoom,24*zoom);
     if(state.game)view.drawImage(state.screen,(79-sx)*zoom,(167-sy)*zoom,18*zoom,14*zoom);
     state.layout?.(sx,sy,zoom,world);
-    if(u>6){view.globalAlpha=ease(u,6,6.4);auguri(view,t,true)}
+    if(u>6){view.globalAlpha=ease(u,6,6.4)*(1-campo);auguri(view,t,true)}
     view.restore();
   }
   render.state=state;
