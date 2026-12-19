@@ -62,5 +62,6 @@ body[data-modo=lui] #canali{background:#102039}
 #brano2:not(.brano-tv) i{filter:hue-rotate(210deg)}
 #brano3:not(.brano-tv) i{filter:hue-rotate(85deg)}
 #brano4:not(.brano-tv) i{filter:hue-rotate(290deg)}
+#brano5:not(.brano-tv) i{filter:hue-rotate(175deg)}
 .brano-tv i{border-radius:4px;height:25px;border:3px solid #9c7058;background:repeating-linear-gradient(#462768 0 2px,#bc6995 2px 3px)}
 .brano b{max-width:62px;text-align:right}
