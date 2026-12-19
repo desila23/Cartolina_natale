@@ -18,6 +18,12 @@ function suono(nome,sr){
     }
   }
   switch(nome){
+    case 'tonfo':
+      nota(0,.35,.32,155,37);nota(0,.24,.1,80,40,'noise');
+      for(let i=0;i<5;i++)nota(.17+i*.18,.12,.064,1250+i%2*350,2200);
+      break;
+    case 'magia':
+      [784,988,1175,1568].forEach((f,i)=>nota(i*.07,.45,.085,f));break;
     case 'accensione':
       nota(0,.15,.082,784);nota(.085,.35,.094,1175);break;
     case 'campana':

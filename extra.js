@@ -130,7 +130,7 @@ function animale({box,stamp},lei,t,u,state){
     sprite(['.............gsk','...kkkkkkkkkgssk','..kssggssggssggk','...kkkkkkkkkkkk.'],-5,-4,gray);
     // Lo sguardo segue il tempo della stanza anche durante e dopo lo scarto.
     const phase=t%26;
-    const glance=Math.max(pulse(phase,4.2,6.1),pulse(phase,13.4,14.7),pulse(phase,21,23.2));
+    const glance=state.stupore?1:Math.max(pulse(phase,4.2,6.1),pulse(phase,13.4,14.7),pulse(phase,21,23.2));
     const nod=active?(a<.65?-2:R(.6*sin(t*24))):-R(glance);
     sprite([
       '.k.......k.','.khk...khk.','.kpgkskgpk.','.kgssgssgk.',
@@ -139,13 +139,14 @@ function animale({box,stamp},lei,t,u,state){
     ],-11,-11+nod,gray);
     sprite(['kghhkgghk','kkllkkllk'],-10,-2,gray);
     if(active&&a<.6)b(-6,-3+nod,2,1,ink);
-    if(!active&&glance>.25){
+    if(state.stupore||(!active&&glance>.25)){
       for(const dx of [-9,-4]){
         b(dx-1,-6+nod,3,3,gray.k);
         const opening=glance>.78?2:1;
         b(dx-1,-5+nod,1,opening,'#bdd577');
         b(dx+1,-5+nod,1,opening,'#f2ce63');
         if(glance>.78)b(dx,-6+nod,1,1,'#fffada');
+        if(state.stupore)b(dx+1,-6+nod,1,2,ink);
       }
     }else if(!active){
       const z=R(t*3)%6;
@@ -153,7 +154,7 @@ function animale({box,stamp},lei,t,u,state){
     }
   }else{
     const dog={k:ink,o:'#f39b45',d:'#b65424',w:'#ffebbe',b:'#3187ff',p:'#ff6577'};
-    const happy=u>=0||active;
+    const happy=!state.stupore&&(u>=0||active);
     // Brevi battiti separati da pause diverse, indipendenti dallo scodinzolio.
     const phase=u%21.7;
     const blink=u>=0&&[1.9,6.6,9.85,15.4,18.05].some(at=>phase>=at&&phase<at+.16);
@@ -162,15 +163,19 @@ function animale({box,stamp},lei,t,u,state){
       b(-5-i,v,2,3,i>4?dog.w:dog.o);
     }
     sprite(['..kkkkkkkk..','.kooooooook.','koooooooowwk','kooodbbbbbbk','kdooodbwwwwk','kdoooowwwwwk','.kwwkkwwkkwk','..kk..kk..k.'],-6,-8,dog);
-    const lift=active?-2:happy?R(.6*sin(t*10)):0;
+    const lift=state.stupore||active?-2:happy?R(.6*sin(t*10)):0;
     sprite(['..kkkkkkkkk..','.kdooooooodk.','kdooooooooodk','kdooooooooodk',
       'kdkoooooookdk','.kkoooooookk.','..koowwwwwk..','...kwwkkwwk..','....kwppwk...','.....kkkk....'],
       -4,-14+lift,dog);
     for(const dx of [0,5]){
       b(dx,-10+lift,2,2,ink);
-      if(blink||(active&&u<0))b(dx,-9+lift,2,1,dog.o);
+      if(state.stupore){
+        b(dx-1,-11+lift,3,3,'#fff');b(dx,-11+lift,2,2,ink);
+        b(dx,-11+lift,1,1,'#fff');
+      }else if(blink||(active&&u<0))b(dx,-9+lift,2,1,dog.o);
       else b(dx,-10+lift,1,1,'#fff');
     }
+    if(state.stupore)b(2,-6+lift,2,2,ink);
     if(happy)b(2,-6+lift,2,2+R(.6*sin(t*14)),dog.p);
     if(state.pat)stamp('hand',state.pat[0]-2,state.pat[1]-1);
   }

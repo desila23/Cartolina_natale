@@ -295,6 +295,10 @@
       btn.setAttribute('aria-pressed','false');
     }
   }
+  let storia=0, inizioBabbo=null, apriDopo=false;
+  zone('camino','Fai scendere Babbo Natale dal camino',[121,182,54,32],()=>{
+    if(playing&&inizioBabbo===null)inizioBabbo=t;
+  });
   zone('albero','Cambia luci',[7,101,52,101],()=>state.lights=(state.lights+1)%5);
   zone('ghirlanda','Suona la campanella',[128,81,40,40],ringBell);
   zone('quadro','Ingrandisci quadro',[13,57,38,43],()=>dialog.showModal());
@@ -386,10 +390,25 @@
     if(last===null){last=now;nextFrame=now+1000/30}
     let dt=now-last;
     if(now>=nextFrame-.4){
-      const prev=t;
+      const prev=storia;
       last=now;
       nextFrame=Math.max(nextFrame+1000/30,now+1);
-      t+=Math.min(.15,dt/1000);
+      const passo=Math.min(.15,dt/1000);
+      t+=passo;
+      if(inizioBabbo===null)storia+=passo;
+      else{
+        const a=t-inizioBabbo;
+        for(const [at,nome] of [[impatto,'tonfo'],[scintilla,'magia']]){
+          if(state.babbo<at&&a>=at)sfx(nome);
+        }
+        state.babbo=a;
+        if(a>=durataBabbo){
+          inizioBabbo=null;
+          state.babbo=-1;
+          if(apriDopo){opened=storia;apriDopo=false}
+        }
+      }
+      state.storia=storia;
       // Lascia spazio al tintinnio e riporta il brano al volume normale.
       const age=t-state.ring;
       if(!muted&&age>=0&&age<1.3){
@@ -397,9 +416,9 @@
         if(stereoRun)stereoGain.gain.value=level;
         else music.volume=level;
       }
-      cues(mode,prev,t,opened,sfx);
+      if(storia>prev)cues(mode,prev,storia,opened,sfx);
       render(t,opened);
-      if(opened!==null&&t-opened>5.8)again.hidden=false;
+      if(opened!==null&&storia-opened>5.8)again.hidden=false;
     }
     raf=requestAnimationFrame(loop);
   }
@@ -415,15 +434,17 @@
     playing=true;enableAudio();render(t);resume();prepareStereo();
   }
   function unwrap(){
-    if(!playing||opened!==null||t<.45)return;
-    opened=t;
+    if(!playing||opened!==null||apriDopo||t<.45)return;
+    if(inizioBabbo!==null){apriDopo=true;gift.hidden=true;return}
+    opened=storia;
     gift.hidden=true;
     if(!muted&&music.paused)enableAudio();
     render(t,opened);
   }
   function replay(){
     if(!playing||again.hidden)return;
-    t=0;last=null;opened=null;
+    t=storia=state.storia=0;last=null;opened=inizioBabbo=null;
+    state.babbo=-1;apriDopo=false;
     again.hidden=true;gift.hidden=false;
     music.volume=1;state.socks=[];state.ring=state.touch=-Infinity;state.tune=0;state.kickoff=0;
     if(state.stereo)changeMusic(state.stereo);else music.currentTime=0;
