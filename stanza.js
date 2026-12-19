@@ -1827,7 +1827,7 @@ function drawAnimatedTvAndClock(t) {
     rect(ctx,83,200,9,4,'#101426');
     for(let i=0;i<5;i++){
       const h=2+Math.round(Math.sin(9*t+i*1.7));
-      rect(ctx,83+i*2,204-h,1,h,['#7ceaff','#ff5381','#ffb833','#c48cff','#5bffb0'][(state.stereo-4)%5]||'#ff5381');
+      rect(ctx,83+i*2,204-h,1,h,['#7ceaff','#ff5381','#ffb833','#c48cff','#5bffb0','#ff8c5a'][(state.stereo-4)%6]||'#ff5381');
     }
   }
   const led1 = Math.floor(t * 1.5) % 4 !== 0 ? '#3eff74' : '#13401f';
