@@ -44,9 +44,9 @@ function auguri(c,t,lei){
 function copertina(canvas,modo,menu=false,t=0){
   const c=canvas.getContext('2d'),s=canvas.width/180;
   const pirata=modo==='lui'&&!menu;
-  const rosa=modo==='lei'&&!menu, dark=rosa?'#371632':pirata?'#0c1832':'#161438';
-  const p=rosa?['#301932','#482041','#632c52','#91416a','#be5e79','#ea9289','#ffc68d']:
-       pirata?['#091b36','#0d2f51','#164c68','#2d7891','#75b7bc','#f7a16b','#f37753']:
+  const rosa=modo==='lei'&&!menu, dark=rosa?'#4c1b37':pirata?'#261542':'#161438';
+  const p=rosa?['#461733','#612144','#7e2e56','#a2446f','#c95f8a','#e987af','#ffc4d8']:
+       pirata?['#20133a','#2e1a50','#45256b','#613689','#9864ba','#c493dc','#e8b3ea']:
        ['#111437','#1e1e4a','#312866','#493c87','#7155a1','#b07bb3','#f8ae99'];
   const accent=rosa?'#ca365a':pirata?'#bd3237':'#7046bd',edge=rosa?'#832141':pirata?'#761e2b':'#40287d',light=rosa?'#ff8b99':pirata?'#ffa46c':'#b8a1fa';
   const paper='#fff1ca', gold='#ffc16c';
@@ -81,7 +81,7 @@ function copertina(canvas,modo,menu=false,t=0){
   }
   function mare(){
     // Mare al tramonto. La rotta corre tra il veliero e l'isola del tesoro.
-    b(0,164,180,67,'#10436a');
+    b(0,164,180,67,'#38245a');
     for(let j=0;j<55;j++){
       b(0,j+164,180,1,j<4?'#72c9d6':j<14?'#2989a9':j<28?'#1a607f':'#163553');
       for(let i=0;i<4;i++)b((rand()*180+5*sin(j+t*2)+180)%180,164+j,2+rand()*9,1,

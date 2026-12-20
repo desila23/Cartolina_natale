@@ -75,7 +75,7 @@
       await storage(blobs);
       navigator.storage?.persist?.().catch(()=>{});
     }catch(error){
-      status.textContent=error.message==='zip'?'Scegli il file originale Per-'+mode+'.zip, senza estrarlo.':
+      status.textContent=error.message==='zip'?'Scegli il file '+panel.dataset.archivio+' senza estrarlo.':
         error.message==='offline'?'Riapri la pagina con Internet attivo per completare il salvataggio.':
         'Salvataggio non riuscito. Controlla lo spazio libero e riprova.';
       button.disabled=false;

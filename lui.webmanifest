@@ -5,8 +5,8 @@
   "id": "./lui.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0b060b",
-  "theme_color": "#0b060b",
+  "background_color": "#321b59",
+  "theme_color": "#321b59",
   "icons": [
     {
       "src": "lui192.png",

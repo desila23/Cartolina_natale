@@ -5,8 +5,8 @@
   "id": "./lei.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0b060b",
-  "theme_color": "#0b060b",
+  "background_color": "#58203f",
+  "theme_color": "#58203f",
   "icons": [
     {
       "src": "lei192.png",

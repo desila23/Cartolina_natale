@@ -73,3 +73,10 @@ body[data-modo=lui] #canali{background:#102039}
 #regalo output{display:block;font-size:.9em}
 
 #regalo[hidden]{display:none}
+
+/* Colore della cartolina intorno al canvas e nel pannello di importazione. */
+body[data-modo=lei]{--sfondo-app:#58203f;--sfondo-regalo:#733257;--bottone-regalo:#a33168}
+body[data-modo=lui]{--sfondo-app:#321b59;--sfondo-regalo:#4b2b72;--bottone-regalo:#69409d}
+body[data-modo]{background:var(--sfondo-app)}
+#regalo{background:var(--sfondo-regalo)}
+#regalo button{background:var(--bottone-regalo)}
