@@ -1,4 +1,4 @@
-function avviaCartolina(tracks){
+function avviaCartolina(tracks,chiudiCopertina){
   'use strict';
   const get=id=>document.getElementById(id);
   const mode=document.body.dataset.modo;
@@ -128,7 +128,6 @@ function avviaCartolina(tracks){
   }
 
   const render=cartolina(canvas,mode);
-  const chiudiCopertina=animaCopertina(canvas,mode);
   let t=0,nextFrame=0,last=null,opened=null,playing=false,muted=false,ac;
   const bank={};
   const state=render.state,dialog=get('ritratto');
@@ -435,6 +434,7 @@ function avviaCartolina(tracks){
     if(state.stereo)changeMusic(state.stereo);else music.currentTime=0;
     enableAudio();render(t);
   }
+  start.hidden=false;
   start.addEventListener('click',begin);
   gift.addEventListener('click',unwrap);
   mute.addEventListener('click',()=>setMuted(!muted));

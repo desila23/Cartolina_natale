@@ -24,11 +24,13 @@
       tx.onabort=()=>{db.close();reject(tx.error)};
     });
   }
-  function launch(buffers){
-    const tracks=buffers.map((buf,i)=>URL.createObjectURL(new Blob([buf],{type:i===1?'audio/wav':'audio/mpeg'})));
-    stop?.();
+  function audioBlob(buffer,index){
+    return new Blob([buffer],{type:index===1?'audio/wav':'audio/mpeg'});
+  }
+  function launch(blobs){
+    const tracks=blobs.map(blob=>URL.createObjectURL(blob));
+    avviaCartolina(tracks,stop);
     panel.remove();
-    avviaCartolina(tracks);
   }
   async function offline(){
     await navigator.serviceWorker.register('./sw.js');
@@ -37,26 +39,40 @@
   const ready=offline().then(()=>true,()=>false);
   try{
     const saved=await storage();
-    if(saved){launch(saved);return}
-  }catch{status.textContent='Memoria non disponibile. Riprova fuori dalla navigazione privata.';return}
+    if(saved){
+      // Le cartoline già importate usavano ArrayBuffer. Conserviamo lo stesso
+      // archivio e passiamo ai Blob per evitare di rileggere tutti gli MP3 in memoria.
+      const legacy=!(saved[0] instanceof Blob);
+      const blobs=legacy?saved.map(audioBlob):saved;
+      launch(blobs);
+      if(legacy)setTimeout(()=>storage(blobs).catch(()=>{}),0);
+      return;
+    }
+  }catch{
+    panel.hidden=false;
+    button.hidden=true;
+    status.textContent='Non riesco ad accedere al regalo salvato. Chiudi e riapri la cartolina.';
+    return;
+  }
+  panel.hidden=false;
   button.disabled=false;
   button.onclick=()=>file.click();
   file.onchange=async()=>{
     const zip=file.files[0];
     if(!zip)return;
     button.disabled=true;
-    const buffers=[];
+    const blobs=[];
     try{
       for(const [offset,length,hash] of entries){
-        status.textContent='Preparo il regalo… '+Math.round(100*buffers.length/entries.length)+'%';
+        status.textContent='Preparo il regalo… '+Math.round(100*blobs.length/entries.length)+'%';
         const buf=await zip.slice(offset,offset+length).arrayBuffer();
         const digest=await crypto.subtle.digest('SHA-256',buf);
         if(Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('')!==hash)
           throw Error('zip');
-        buffers.push(buf);
+        blobs.push(audioBlob(buf,blobs.length));
       }
       if(!await ready)throw Error('offline');
-      await storage(buffers);
+      await storage(blobs);
       navigator.storage?.persist?.().catch(()=>{});
     }catch(error){
       status.textContent=error.message==='zip'?'Scegli il file originale Per-'+mode+'.zip, senza estrarlo.':
@@ -66,6 +82,6 @@
       file.value='';
       return;
     }
-    launch(buffers);
+    launch(blobs);
   };
 })();

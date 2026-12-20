@@ -71,3 +71,5 @@ body[data-modo=lui] #canali{background:#102039}
 #regalo p{margin:10px 0}
 #regalo button{display:block;position:static;width:100%;margin:12px auto;padding:13px 4px;background:#a52242;border:2px solid #ffbd7b;box-shadow:0 3px #66162e;color:white;font:bold 16px monospace}
 #regalo output{display:block;font-size:.9em}
+
+#regalo[hidden]{display:none}

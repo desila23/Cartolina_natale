@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=contain">
   <meta name="theme-color" content="#0b060b">
   <title>Buon Natale, MOSCA!</title>
-  <link rel="stylesheet" href="base.css?v=50">
-  <link rel="icon" type="image/svg+xml" href="icona-lei.svg?v=50">
+  <link rel="stylesheet" href="base.css?v=51">
+  <link rel="icon" type="image/svg+xml" href="icona-lei.svg?v=51">
   <link rel="manifest" href="lei.webmanifest">
   <link rel="apple-touch-icon" href="lei192.png">
   <meta name="apple-mobile-web-app-title" content="Per MOSCA">
@@ -14,7 +14,7 @@
 <body data-modo="lei">
   <main>
     <canvas id="stage" width="540" height="960" role="img" aria-label="Cartolina di Natale per MOSCA. Tre amici davanti al camino e un pacchetto rosa da aprire."></canvas>
-    <button id="inizio" aria-label="Tocca la busta per iniziare con la musica"></button>
+    <button hidden id="inizio" aria-label="Tocca la busta per iniziare con la musica"></button>
     <button hidden id="pacco" aria-label="Scarta il pacchetto"></button>
     <button hidden class="icona" id="audio" aria-pressed="true" aria-label="Disattiva audio">
       <svg viewBox="0 0 16 16" aria-hidden="true">
@@ -38,8 +38,8 @@
       <button aria-label="Chiudi">×</button>
       <canvas></canvas>
     </dialog>
-    <audio id="musica" loop preload="auto" playsinline></audio>
-    <section id="regalo">
+    <audio id="musica" loop preload="metadata" playsinline></audio>
+    <section id="regalo" hidden>
       <strong>Per MOSCA</strong>
       <p>In Safari apri Condividi → Aggiungi alla schermata Home. Poi apri l’icona e importa il regalo.</p>
       <input type="file" accept=".zip,application/zip" hidden>
@@ -48,13 +48,13 @@
     </section>
   </main>
   <noscript>Per aprire la cartolina attiva JavaScript.</noscript>
-  <script src="stanza.js?v=50"></script>
-  <script src="pixel.js?v=50"></script>
-  <script src="titoli.js?v=50"></script>
-  <script src="extra.js?v=50"></script>
-  <script src="scena.js?v=50"></script>
-  <script src="suoni.js?v=50"></script>
-  <script src="controlli.js?v=50"></script>
+  <script src="stanza.js?v=51"></script>
+  <script src="pixel.js?v=51"></script>
+  <script src="titoli.js?v=51"></script>
+  <script src="extra.js?v=51"></script>
+  <script src="scena.js?v=51"></script>
+  <script src="suoni.js?v=51"></script>
+  <script src="controlli.js?v=51"></script>
   <script src="regali.js"></script>
   <script src="regalo.js"></script>
 </body>
