@@ -65,3 +65,9 @@ body[data-modo=lui] #canali{background:#102039}
 #brano5:not(.brano-tv) i{filter:hue-rotate(175deg)}
 .brano-tv i{border-radius:4px;height:25px;border:3px solid #9c7058;background:repeating-linear-gradient(#462768 0 2px,#bc6995 2px 3px)}
 .brano b{max-width:62px;text-align:right}
+
+#regalo{position:absolute;inset:auto 5% max(5%,env(safe-area-inset-bottom));z-index:10;background:#231023f7;color:#fff4d0;border:2px solid #ffc878;box-shadow:0 0 0 4px #160918,0 6px 0 4px #090611;padding:5%;text-align:center;font:clamp(13px,3.8vw,16px)/1.4 system-ui;max-height:88%;overflow:auto}
+#regalo strong{display:block;color:#ffda8b;font:bold 20px monospace}
+#regalo p{margin:10px 0}
+#regalo button{display:block;position:static;width:100%;margin:12px auto;padding:13px 4px;background:#a52242;border:2px solid #ffbd7b;box-shadow:0 3px #66162e;color:white;font:bold 16px monospace}
+#regalo output{display:block;font-size:.9em}

@@ -1,0 +1,22 @@
+{
+  "name": "Natale · Per MOSCA",
+  "short_name": "Per MOSCA",
+  "start_url": "./lei.html",
+  "id": "./lei.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b060b",
+  "theme_color": "#0b060b",
+  "icons": [
+    {
+      "src": "lei192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "lei512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

@@ -1,27 +1,11 @@
-(()=>{
+function avviaCartolina(tracks){
   'use strict';
   const get=id=>document.getElementById(id);
-  const scene=new URLSearchParams(location.search).get('scene');
-  const mode=['lei','lui'].includes(scene)?scene:document.body.dataset.modo;
-  document.body.dataset.modo=mode;
+  const mode=document.body.dataset.modo;
   const canvas=get('stage'),start=get('inizio'),gift=get('pacco'),mute=get('audio'),again=get('ripeti');
   const tvAudio=get('musica');
   let music=tvAudio;
   const lei=mode==='lei';
-  /* =========================================================================
-   * TRACCE AUDIO (TV + STEREO)
-   * Regole per i file audio:
-   * - Copia il file .mp3 in Natale/audio/ usando solo lettere, numeri e trattini (es. mio-brano.mp3).
-   * - Per `lei`: i primi N elementi sono i canali TV (stesso ordine di `names`),
-   *   gli elementi successivi sono le canzoni dello stereo (stesso ordine di `songs`).
-   *   -> Nuovo canale TV per `lei`: inserisci 'audio/nome.mp3' PRIMA delle canzoni dello stereo.
-   *   -> Nuova canzone stereo per `lei`: aggiungi 'audio/nome.mp3' IN FONDO alla lista di `lei`.
-   * - Per `lui`: tutti gli elementi sono i canali TV (stesso ordine di `names`).
-   *   -> Nuovo canale TV per `lui`: aggiungi 'audio/nome.mp3' IN FONDO alla lista di `lui`.
-   * Nota: non mettere commenti con parentesi quadre dentro `tracks` per Strumenti/offline.cjs.
-   * ========================================================================= */
-  const tracks=lei?['audio/natale.mp3','audio/lei.wav','audio/rapunzel.mp3','audio/goodbye.mp3','audio/per-dimenticare.mp3','audio/favola.mp3','audio/bruciasse-il-cielo.mp3','audio/il-giro-del-mondo.mp3','audio/veleno.mp3','audio/il-viaggio-di-conchiglia.mp3']:
-    ['audio/natale.mp3','audio/lui.wav','audio/pokemon.mp3','audio/bluelock.mp3'];
   const names=lei?[
     'Natale',
     'Barbie e le 12 Principesse danzanti',
@@ -48,7 +32,7 @@
     //    con `else if(canale===4){ ... }` (0=CH 01, 1=CH 02, 2=CH 03, 3=CH 04, 4=CH 05...).
     ------------------------------------------------------------------ */
   ];
-  tvAudio.src=tracks[0].startsWith('data:')?tracks[0]:tracks[0]+'?v=31';
+  tvAudio.src=tracks[0];
   // Carica i primi fotogrammi MP3 separatamente per non aspettare tutto il brano.
   const songsAudio=[];
   let stereoGain,stereoRun;
@@ -60,7 +44,7 @@
     }
     for(const src of tracks.slice(names.length)){
       const embedded=src.startsWith('data:');
-      const url=embedded?src:src+'?v=27';
+      const url=src;
       const song={url};
       songsAudio.push(song);
       if(!ac||(!embedded&&location.protocol==='file:'))continue;
@@ -138,7 +122,7 @@
     }
     music=tvAudio;
     const trackSrc=tracks[index];
-    music.src=trackSrc.startsWith('data:')?trackSrc:trackSrc+'?v=31';
+    music.src=trackSrc;
     music.muted=muted;
     enableAudio();
   }
@@ -466,4 +450,4 @@
     if(e.target.tagName==='BUTTON')return;
     if(e.code==='Space'||e.code==='Enter'){e.preventDefault();if(!playing)begin();else unwrap()}
   });
-})();
+}

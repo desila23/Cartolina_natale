@@ -1,0 +1,22 @@
+{
+  "name": "Natale · Per JJ",
+  "short_name": "Per JJ",
+  "start_url": "./lui.html",
+  "id": "./lui.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b060b",
+  "theme_color": "#0b060b",
+  "icons": [
+    {
+      "src": "lui192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "lui512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

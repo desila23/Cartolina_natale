@@ -5,8 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=contain">
   <meta name="theme-color" content="#0b060b">
   <title>Buon Natale, JJ!</title>
-  <link rel="stylesheet" href="base.css?v=23">
-  <link rel="icon" type="image/svg+xml" href="icona-lui.svg?v=18">
+  <link rel="stylesheet" href="base.css?v=50">
+  <link rel="icon" type="image/svg+xml" href="icona-lui.svg?v=50">
+  <link rel="manifest" href="lui.webmanifest">
+  <link rel="apple-touch-icon" href="lui192.png">
+  <meta name="apple-mobile-web-app-title" content="Per JJ">
 </head>
 <body data-modo="lui">
   <main>
@@ -36,14 +39,23 @@
       <canvas></canvas>
     </dialog>
     <audio id="musica" loop preload="auto" playsinline></audio>
+    <section id="regalo">
+      <strong>Per JJ</strong>
+      <p>In Safari apri Condividi → Aggiungi alla schermata Home. Poi apri l’icona e importa il regalo.</p>
+      <input type="file" accept=".zip,application/zip" hidden>
+      <button disabled>Importa il tuo regalo</button>
+      <output aria-live="polite">Scegli Per-lui.zip da File, senza estrarlo.</output>
+    </section>
   </main>
   <noscript>Per aprire la cartolina attiva JavaScript.</noscript>
-  <script src="stanza.js?v=33"></script>
-  <script src="pixel.js?v=20"></script>
-  <script src="titoli.js?v=18"></script>
-  <script src="extra.js?v=32"></script>
-  <script src="scena.js?v=32"></script>
-  <script src="suoni.js?v=32"></script>
-  <script src="controlli.js?v=35"></script>
+  <script src="stanza.js?v=50"></script>
+  <script src="pixel.js?v=50"></script>
+  <script src="titoli.js?v=50"></script>
+  <script src="extra.js?v=50"></script>
+  <script src="scena.js?v=50"></script>
+  <script src="suoni.js?v=50"></script>
+  <script src="controlli.js?v=50"></script>
+  <script src="regali.js"></script>
+  <script src="regalo.js"></script>
 </body>
 </html>
