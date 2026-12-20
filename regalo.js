@@ -47,8 +47,11 @@
       tx.onabort=()=>{db.close();reject(tx.error)};
     });
   }
-  function audioBlob(buffer,index){
-    return new Blob([buffer],{type:index===1?'audio/wav':'audio/mpeg'});
+  function audioBlob(buffer){
+    const head=new Uint8Array(buffer,0,Math.min(12,buffer.byteLength));
+    const wav=head.length===12&&head[0]===82&&head[1]===73&&head[2]===70&&head[3]===70
+      &&head[8]===87&&head[9]===65&&head[10]===86&&head[11]===69;
+    return new Blob([buffer],{type:wav?'audio/wav':'audio/mpeg'});
   }
   function launch(blobs){
     const tracks=blobs.map(blob=>URL.createObjectURL(blob));

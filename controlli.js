@@ -193,7 +193,6 @@ function avviaCartolina(tracks,chiudiCopertina){
       ['Modà','Favola'],
       ['Blanco','Bruciasse il cielo'],
       ['Alfa ft. Yanomi','Il giro del mondo'],
-      ['Tananai','Veleno'],
       ["Zecchino d'oro",'Il viaggio di conchiglia'],
       /* --- COPIA E DECOMMENTA PER AGGIUNGERE UNA CANZONE ALLO STEREO (lei.html) ---
       ['Nome Artista','Titolo Canzone'],
