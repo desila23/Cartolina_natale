@@ -11,9 +11,12 @@
   if(invitation){
     try{
       const url=new URL(invitation);
-      if(url.protocol==='https:' && !url.username && !url.password && !url.port &&
-        /^(?:[a-z0-9-]+\.)?[a-f0-9]{32}(?:\.(?:eu|fedramp))?\.r2\.cloudflarestorage\.com$/.test(url.hostname) &&
-        url.searchParams.has('X-Amz-Signature')){
+      const cloudflare=/^(?:[a-z0-9-]+\.)?[a-f0-9]{32}(?:\.(?:eu|fedramp))?\.r2\.cloudflarestorage\.com$/.test(url.hostname)
+        && url.searchParams.has('X-Amz-Signature');
+      const supabase=/^[a-z0-9]+\.supabase\.co$/.test(url.hostname)
+        && url.pathname.startsWith('/storage/v1/object/sign/')
+        && url.searchParams.has('token');
+      if(url.protocol==='https:' && !url.username && !url.password && !url.port && (cloudflare || supabase)){
         downloadUrl=url.href;
       }
     }catch{}
