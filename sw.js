@@ -1,4 +1,4 @@
-const cacheName='natale-regali-3';
+const cacheName='natale-regali-4';
 const files=['index.html','lei.html','lui.html','base.css','regali.js','regalo.js',
   'stanza.js','pixel.js','titoli.js','extra.js','scena.js','suoni.js','controlli.js',
   'lei.webmanifest','lui.webmanifest','icona-lei.svg','icona-lui.svg','icona-menu.svg',

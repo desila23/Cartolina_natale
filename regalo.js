@@ -2,6 +2,26 @@
   const mode=document.body.dataset.modo, entries=regali[mode];
   const panel=document.querySelector('#regalo'), file=panel.querySelector('input');
   const status=panel.querySelector('output'), button=panel.querySelector('button');
+  const hint=status.textContent;
+  const invitation=new URLSearchParams(location.hash.slice(1)).get('regalo');
+  window.addEventListener('hashchange',()=>{
+    if(new URLSearchParams(location.hash.slice(1)).has('regalo'))location.reload();
+  });
+  let downloadUrl=null;
+  if(invitation){
+    try{
+      const url=new URL(invitation);
+      if(url.protocol==='https:' && !url.username && !url.password && !url.port &&
+        /^(?:[a-z0-9-]+\.)?[a-f0-9]{32}(?:\.(?:eu|fedramp))?\.r2\.cloudflarestorage\.com$/.test(url.hostname) &&
+        url.searchParams.has('X-Amz-Signature')){
+        downloadUrl=url.href;
+      }
+    }catch{}
+  }
+  function forgetInvitation(){
+    if(!invitation)return;
+    history.replaceState(history.state,'',location.pathname+location.search);
+  }
   const standalone=navigator.standalone || matchMedia('(display-mode: standalone)').matches;
   const stop=animaCopertina(document.querySelector('#stage'),mode);
   if(standalone)panel.querySelector('p').hidden=true;
@@ -45,6 +65,7 @@
       const legacy=!(saved[0] instanceof Blob);
       const blobs=legacy?saved.map(audioBlob):saved;
       launch(blobs);
+      forgetInvitation();
       if(legacy)setTimeout(()=>storage(blobs).catch(()=>{}),0);
       return;
     }
@@ -56,13 +77,29 @@
   }
   panel.hidden=false;
   button.disabled=false;
-  button.onclick=()=>file.click();
-  file.onchange=async()=>{
-    const zip=file.files[0];
-    if(!zip)return;
+  if(downloadUrl)status.textContent='Tocca per scaricare e salvare la cartolina sul dispositivo.';
+  else if(invitation)status.textContent='Link non valido. '+hint;
+  button.onclick=()=>{
+    if(downloadUrl)importGift();
+    else file.click();
+  };
+  file.onchange=()=>{
+    if(file.files[0])importGift(file.files[0]);
+  };
+  async function importGift(zip){
     button.disabled=true;
     const blobs=[];
     try{
+      if(!zip){
+        status.textContent='Scarico il regalo…';
+        const response=await fetch(downloadUrl,{
+          cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error'
+        });
+        if(response.status===401 || response.status===403 || response.status===404)
+          throw Error('invitation');
+        if(!response.ok)throw Error('download');
+        zip=await response.blob();
+      }
       for(const [offset,length,hash] of entries){
         status.textContent='Preparo il regalo… '+Math.round(100*blobs.length/entries.length)+'%';
         const buf=await zip.slice(offset,offset+length).arrayBuffer();
@@ -75,7 +112,13 @@
       await storage(blobs);
       navigator.storage?.persist?.().catch(()=>{});
     }catch(error){
-      status.textContent=error.message==='zip'?'Scegli il file '+panel.dataset.archivio+' senza estrarlo.':
+      if(error.message==='invitation'){
+        downloadUrl=null;
+        forgetInvitation();
+        status.textContent='Il link è scaduto o non è più attivo. Chiedi un nuovo link. '+hint;
+      }else if(!file.files[0] && (error instanceof TypeError || error.message==='download')){
+        status.textContent='Scaricamento non riuscito. Controlla la connessione e riprova.';
+      }else status.textContent=error.message==='zip'?'Scegli il file '+panel.dataset.archivio+' senza estrarlo.':
         error.message==='offline'?'Riapri la pagina con Internet attivo per completare il salvataggio.':
         'Salvataggio non riuscito. Controlla lo spazio libero e riprova.';
       button.disabled=false;
@@ -83,5 +126,6 @@
       return;
     }
     launch(blobs);
-  };
+    forgetInvitation();
+  }
 })();
